@@ -84,8 +84,14 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Decision:** The `(app)` layout always renders the AppShell and `{children}`; the avatar menu reads the session behind its own `<Suspense>`. Each `(app)` page calls `requireUser()` from `lib/session.ts` inside a `<Suspense>` boundary, which redirects to `/sign-in` when there is no session or the user is deactivated. Server Actions still check the session themselves (hard rule 4).
 - **Consequences:** Every new `(app)` page must call `requireUser()`; it also returns the user id needed to scope queries. Static parts of a page (titles) can render before the redirect, so no user data may sit outside the guarded boundary.
 
-## 014 — No landing page; `/` redirects to sign-in
+## 014 — No landing page; `/` redirects to sign-in (superseded by 015)
 *2026-12-06*
 - **Context:** A marketing landing page added little for a personal tracker and duplicated the sign-in page's purpose.
 - **Decision:** Remove the landing page. `/` is a temporary (307) redirect to `/sign-in` in `next.config.ts`; the sign-in page already sends signed-in users on to `/dashboard`.
 - **Consequences:** The sign-in page is the front door. Existing links to `/` (sign-out, logos, 404) keep working through the redirect, at the cost of one extra hop.
+
+## 015 — Landing page at `/`, modelled on common SaaS layouts
+*2026-12-06*
+- **Context:** With `/` redirecting to sign-in, a signed-out visitor only saw a Google button, which explains little to anyone new (decision 014). The earlier landing page was rejected for too many sign-in buttons and for looking like plain sections.
+- **Decision:** Remove the redirect and build a landing page following common SaaS landing references (Dribbble job-tracker and kanban shots, e.g. Flowboard): header with section links and Sign in; centred hero with a single Get started button and a framed app-window mock of the board; a bento grid where each feature card shows a small slice of the real UI (Today, stats, timeline, interviews and contacts); a three-step how-it-works; a closing privacy panel. Only the header Sign in and the hero Get started lead to `/sign-in`. No logos, testimonials, pricing or usage numbers, since none would be true for a personal app. All mock data is decorative and `aria-hidden`.
+- **Consequences:** Links to `/` (sign-out, delete account, logos, 404) land on the landing page again. Signed-in visitors see Open dashboard in the header instead of Sign in.
