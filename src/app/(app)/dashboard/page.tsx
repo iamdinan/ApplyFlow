@@ -1,12 +1,16 @@
 import { Suspense } from "react";
-import { and, asc, count, eq, isNotNull, lte, notInArray } from "drizzle-orm";
-import { Card, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { and, asc, eq, isNotNull, lte, notInArray } from "drizzle-orm";
+import { Card, Grid, GridCol, SimpleGrid, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { SourceChart } from "@/components/dashboard/source-chart";
+import { StatCards } from "@/components/dashboard/stat-cards";
 import { TodayView } from "@/components/dashboard/today-view";
+import { WeeklyChart } from "@/components/dashboard/weekly-chart";
 import { LinkButton } from "@/components/layout/link-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { db } from "@/db";
-import { application } from "@/db/schema";
+import { application, statusEvent } from "@/db/schema";
 import { requireUser } from "@/lib/session";
+import { computeStats } from "@/lib/stats";
 import { TODAY_EXCLUDED_STATUSES, todayQueryUpperBound } from "@/lib/today";
 
 export default function DashboardPage() {
@@ -23,8 +27,22 @@ export default function DashboardPage() {
 async function DashboardContent() {
   const user = await requireUser();
 
-  const [[{ total }], nextActions] = await Promise.all([
-    db.select({ total: count() }).from(application).where(eq(application.userId, user.id)),
+  const [apps, events, nextActions] = await Promise.all([
+    db
+      .select({
+        id: application.id,
+        status: application.status,
+        source: application.source,
+        appliedAt: application.appliedAt,
+      })
+      .from(application)
+      .where(eq(application.userId, user.id)),
+    // Events of the user's applications only (scoped through the parent).
+    db
+      .selectDistinct({ applicationId: statusEvent.applicationId, toStatus: statusEvent.toStatus })
+      .from(statusEvent)
+      .innerJoin(application, eq(statusEvent.applicationId, application.id))
+      .where(eq(application.userId, user.id)),
     db
       .select({
         id: application.id,
@@ -47,7 +65,10 @@ async function DashboardContent() {
       .orderBy(asc(application.nextActionAt)),
   ]);
 
-  if (total === 0) return <EmptyState />;
+  if (apps.length === 0) return <EmptyState />;
+
+  const stats = computeStats(apps, events);
+  const appliedAt = apps.flatMap((a) => (a.appliedAt ? [a.appliedAt] : []));
 
   return (
     <Stack gap="lg">
@@ -56,6 +77,15 @@ async function DashboardContent() {
           a.nextActionAt ? [{ ...a, nextActionAt: a.nextActionAt }] : [],
         )}
       />
+      <StatCards stats={stats} />
+      <Grid gap="lg">
+        <GridCol span={{ base: 12, md: 6 }}>
+          <WeeklyChart appliedAt={appliedAt} />
+        </GridCol>
+        <GridCol span={{ base: 12, md: 6 }}>
+          <SourceChart bySource={stats.bySource} />
+        </GridCol>
+      </Grid>
     </Stack>
   );
 }
@@ -81,7 +111,12 @@ function DashboardSkeleton() {
   return (
     <Stack gap="lg">
       <Skeleton height={180} radius="lg" />
-      <Skeleton height={96} radius="lg" />
+      <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }} spacing="md">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Skeleton key={i} height={96} radius="lg" />
+        ))}
+      </SimpleGrid>
+      <Skeleton height={300} radius="lg" />
     </Stack>
   );
 }
