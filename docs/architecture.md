@@ -1,0 +1,165 @@
+# architecture.md
+
+## System overview
+```
+Browser ──► Next.js (Vercel)
+             ├── Server Components ── read ──► Drizzle ──► Neon Postgres
+             ├── Server Actions ───── write ─► Drizzle ──► Neon Postgres
+             └── /api/auth/[...all] ── Better Auth ──► Google OAuth
+```
+- **Reads:** Server Components query Drizzle directly, always scoped to the session user.
+- **Writes:** Server Actions: session → Zod parse → ownership check → write → `revalidatePath`.
+- **Client components:** Mantine interactive UI, forms, the dnd-kit board. They call Server Actions; they never touch the DB.
+
+---
+
+## Authentication
+- Better Auth with `socialProviders.google` only. Drizzle adapter, `provider: "pg"`.
+- Better Auth owns `user`, `session`, `account` (holds the Google link) and `verification`. Generated with the Better Auth CLI into `db/schema/auth.ts`; the app doesn't modify these tables directly.
+- `(app)/layout.tsx` checks the session on the server and redirects to `/sign-in` if missing **or if the user is deactivated**.
+
+### Account deactivation (soft delete)
+- Better Auth's `user` gets one extra column, `deactivated_at` (timestamptz, null = active), added via the `user.additionalFields` option (`deactivatedAt`) and generated into `db/schema/auth.ts` by the CLI, never hand-edited.
+- `deleteAccount` sets `deactivated_at = now()` and deletes the user's `session` rows. Nothing else is written or removed.
+- All of the user's data (`application`, `status_event`, `interview`, `contact`) stays in place. It is hidden because every query is scoped to the session user and a deactivated user cannot hold a session; no per-row flag is needed.
+- Sign-in is rejected for a deactivated user (a Better Auth `databaseHooks.session.create.before` hook returns false). There is no reactivation flow in this version.
+
+### Google Cloud setup
+1. Google Cloud Console → new project → OAuth consent screen (scopes: email, profile).
+2. Create OAuth client ID, type "Web application".
+3. Redirect URIs:
+   - `http://localhost:3000/api/auth/callback/google`
+   - `https://<production-domain>/api/auth/callback/google`
+4. Put the client ID and secret into env vars.
+5. In **Testing** mode only listed test users can sign in. Publish before sharing.
+
+---
+
+## Data model
+
+### Entities
+```
+user  (Better Auth)
+ └── application          one per job
+      ├── status_event    one per status change (history)
+      ├── interview       one per round
+      └── contact         people linked to the application
+```
+
+### Enums
+```
+application_status: WISHLIST | APPLIED | ASSESSMENT | INTERVIEWING | OFFER | REJECTED | GHOSTED
+application_source: LINKEDIN | REFERRAL | CAREERS_PAGE | CAMPUS | OTHER
+interview_type:     PHONE_SCREEN | TECHNICAL | BEHAVIORAL | HR | ONSITE | OTHER
+```
+
+### Conventions
+IDs: `text`, `crypto.randomUUID()` (matches Better Auth's text IDs). Timestamps: `timestamptz`, UTC.
+
+### `application`
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | text | no | | PK |
+| user_id | text | no | | FK → `user.id`, cascade |
+| company | text | no | | |
+| role | text | no | | |
+| status | application_status | no | `WISHLIST` | current status only |
+| source | application_source | no | `OTHER` | |
+| job_url | text | yes | | |
+| applied_at | timestamptz | yes | | |
+| resume_version | text | yes | | |
+| next_action_at | timestamptz | yes | | drives Today view |
+| next_action_note | text | yes | | |
+| notes | text | yes | | |
+| created_at | timestamptz | no | now() | |
+| updated_at | timestamptz | no | now() | set on every write |
+
+Indexes: `(user_id, status)`, `(user_id, next_action_at)`.
+
+### `status_event`
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | text | no | | PK |
+| application_id | text | no | | FK → `application.id`, cascade |
+| from_status | application_status | yes | | null for the creation event |
+| to_status | application_status | no | | |
+| created_at | timestamptz | no | now() | |
+
+Index: `(application_id, created_at)`.
+
+### `interview`
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | text | no | | PK |
+| application_id | text | no | | FK → `application.id`, cascade |
+| round | integer | no | | 1, 2, 3… |
+| type | interview_type | no | `OTHER` | |
+| scheduled_at | timestamptz | yes | | |
+| notes | text | yes | | |
+| created_at | timestamptz | no | now() | |
+
+Index: `(application_id)`.
+
+### `contact`
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | text | no | | PK |
+| application_id | text | no | | FK → `application.id`, cascade |
+| name | text | no | | |
+| role | text | yes | | e.g. "Recruiter" |
+| email | text | yes | | |
+| linkedin | text | yes | | URL |
+| created_at | timestamptz | no | now() | |
+
+Index: `(application_id)`.
+
+### Relationships
+- `user` 1 → many `application` (cascade exists at the DB level, but the app never hard-deletes a user; deleting an account only sets `deactivated_at`)
+- `application` 1 → many `status_event`, `interview`, `contact` (delete application → delete children)
+
+### Status rules (`changeStatus`)
+1. Runs in one transaction: update `application.status` + `updated_at`, insert `status_event`.
+2. If `to_status` equals the current status, do nothing.
+3. If `to_status = APPLIED` and `applied_at` is null, set `applied_at = now()`.
+4. `createApplication` inserts an initial event with `from_status = null`.
+5. Requires the `neon-serverless` driver (WebSocket Pool); `neon-http` cannot run interactive transactions.
+
+### Worked example
+1. Save a WSO2 internship → `application` (`WISHLIST`) + event (null → `WISHLIST`).
+2. Apply → status `APPLIED`, `applied_at` set + event (`WISHLIST` → `APPLIED`).
+3. Recruiter emails → `contact` row; next action "Reply by Dec 8".
+4. Technical round booked → `INTERVIEWING` + event + `interview` (round 1, `TECHNICAL`).
+5. Stats count it as responded and interviewed, based on its events.
+
+---
+
+## Stats definitions
+All scoped to the current user. "Ever reached X" = has a `status_event` with `to_status = X`, regardless of current status.
+
+| Metric | Definition |
+|---|---|
+| Total applications | Ever reached `APPLIED`, or `applied_at` is set |
+| Active | Current status in `APPLIED`, `ASSESSMENT`, `INTERVIEWING` |
+| Response rate | Of total, ever reached `ASSESSMENT`, `INTERVIEWING`, `OFFER` or `REJECTED` |
+| Interview rate | Of total, ever reached `INTERVIEWING` |
+| Offers | Ever reached `OFFER` |
+| By source | Total and response rate grouped by `source` |
+| Over time | Count of `applied_at` per week |
+
+Rates show "—" when total is 0. Logic lives in `lib/stats.ts` and is unit tested.
+
+## Today view query
+Applications where `next_action_at` is not null, status not in (`REJECTED`, `GHOSTED`), and `next_action_at` ≤ end of today + 7 days (user's local time). Grouped Overdue / Today / Next 7 days.
+
+---
+
+## Non-functional
+- Responsive; board scrolls horizontally on mobile.
+- Light/dark mode via Mantine color scheme.
+- Skeleton loading states, empty states, error notifications.
+- Keyboard accessible; dnd-kit keyboard sensor enabled.
+- Dates stored UTC, displayed in local time.
+
+## Testing
+- **Unit (Vitest):** Zod schemas, `changeStatus` rules, stats calculations.
+- **E2E (Playwright):** create → move on board → timeline shows events → mark next action done. Uses a seeded test user/session; does not go through real Google sign-in.
