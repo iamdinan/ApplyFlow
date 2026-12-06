@@ -27,7 +27,7 @@ export function Logo({
     <Group gap={10} wrap="nowrap">
       <LogoMark size={size} inverted={inverted} />
       <Text fw={700} size={textSize} c={inverted ? "white" : "bright"} lh={1}>
-        Job Tracker
+        ApplyFlow
       </Text>
     </Group>
   );

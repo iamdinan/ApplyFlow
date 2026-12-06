@@ -95,3 +95,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** With `/` redirecting to sign-in, a signed-out visitor only saw a Google button, which explains little to anyone new (decision 014). The earlier landing page was rejected for too many sign-in buttons and for looking like plain sections.
 - **Decision:** Remove the redirect and build a landing page following common SaaS landing references (Dribbble job-tracker and kanban shots, e.g. Flowboard): header with section links and Sign in; centred hero with a single Get started button and a framed app-window mock of the board; a bento grid where each feature card shows a small slice of the real UI (Today, stats, timeline, interviews and contacts); a three-step how-it-works; a closing privacy panel. Only the header Sign in and the hero Get started lead to `/sign-in`. No logos, testimonials, pricing or usage numbers, since none would be true for a personal app. All mock data is decorative and `aria-hidden`.
 - **Consequences:** Links to `/` (sign-out, delete account, logos, 404) land on the landing page again. Signed-in visitors see Open dashboard in the header instead of Sign in.
+
+## 016 — The app is called ApplyFlow
+*2026-12-06*
+- **Context:** The UI used the placeholder name "Job Tracker" and the page title "Job Application Tracker".
+- **Decision:** Name the app ApplyFlow. The logo, page title, sign-in heading, landing copy and aria-labels use it, and so does the npm package name (`applyflow`).
+- **Consequences:** The repository folder keeps its old name. The app name on the Google OAuth consent screen is set in Google Cloud Console, not in code, so it has to be changed there.

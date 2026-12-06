@@ -41,7 +41,7 @@ export function AppFrame({
             />
             <Link
               href="/dashboard"
-              aria-label="Job Tracker dashboard"
+              aria-label="ApplyFlow dashboard"
               style={{ color: "inherit", textDecoration: "none" }}
             >
               <Logo size={28} textSize="md" />

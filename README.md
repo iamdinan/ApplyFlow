@@ -1,3 +1,7 @@
+# ApplyFlow
+
+A personal tracker for job and internship applications: kanban board, next actions and stats.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

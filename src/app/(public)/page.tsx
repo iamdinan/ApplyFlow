@@ -16,7 +16,7 @@ export default function LandingPage() {
     <div className={classes.page}>
       <header className={classes.header}>
         <Container size="lg" className={classes.headerInner}>
-          <Link href="/" className={classes.plainLink} aria-label="Job Tracker home">
+          <Link href="/" className={classes.plainLink} aria-label="ApplyFlow home">
             <Logo size={28} textSize="md" />
           </Link>
           <nav className={classes.nav} aria-label="Page sections">
@@ -128,7 +128,7 @@ export default function LandingPage() {
                   Private to you, by default.
                 </Title>
                 <Text c="white" opacity={0.85} mt="sm" maw={480}>
-                  Your job search is personal. Job Tracker keeps it that way.
+                  Your job search is personal. ApplyFlow keeps it that way.
                 </Text>
               </div>
               <ul className={classes.privacyList}>
@@ -296,7 +296,7 @@ function AppWindow() {
         <div className={classes.mockSidebar}>
           <div className={classes.mockBrand}>
             <LogoMark size={22} />
-            Job Tracker
+            ApplyFlow
           </div>
           {["Dashboard", "Board", "New application", "Settings"].map((item) => (
             <div key={item} className={classes.mockNav} data-active={item === "Board" || undefined}>

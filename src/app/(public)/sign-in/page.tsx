@@ -20,7 +20,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 
       <main className={classes.formSide}>
         <Box hiddenFrom="md">
-          <Link href="/" className={classes.homeLink} aria-label="Job Tracker home">
+          <Link href="/" className={classes.homeLink} aria-label="ApplyFlow home">
             <Logo size={28} textSize="md" />
           </Link>
         </Box>
@@ -28,7 +28,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
         <div className={classes.formWrap}>
           <Stack gap="lg" className={classes.form}>
             <div>
-              <Title order={2}>Sign in to Job Tracker</Title>
+              <Title order={2}>Sign in to ApplyFlow</Title>
               <Text c="dimmed" mt={6}>
                 New here? Signing in with Google creates your account.
               </Text>
@@ -64,7 +64,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 function BrandPanel() {
   return (
     <aside className={classes.brand}>
-      <Link href="/" className={classes.homeLink} aria-label="Job Tracker home">
+      <Link href="/" className={classes.homeLink} aria-label="ApplyFlow home">
         <Logo inverted />
       </Link>
 
