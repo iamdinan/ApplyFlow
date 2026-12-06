@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M3**
+**Current milestone: M3** (code done; awaiting in-app check)
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -106,10 +106,10 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] `(app)` layout: session guard + AppShell with sidebar/header (guard is per page, see decision 013)
 
 ### M3 — Core data
-- [ ] App schema (`application`, `status_event`, `interview`, `contact`) + migration
-- [ ] Zod schemas in `lib/validation.ts`
-- [ ] `changeStatus` helper with unit tests (transaction, `applied_at` rule, same-status skip)
-- [ ] Create, list, edit, delete application
+- [x] App schema (`application`, `status_event`, `interview`, `contact`) + migration
+- [x] Zod schemas in `lib/validation.ts`
+- [x] `changeStatus` helper with unit tests (transaction, `applied_at` rule, same-status skip)
+- [x] Create, list, edit, delete application (interim list on `/board` until M5)
 
 ### M4 — Detail page
 - [ ] Header with status select, next action block, timeline
