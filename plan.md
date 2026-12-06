@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M5**
+**Current milestone: M6**
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -117,9 +117,9 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Contacts CRUD
 
 ### M5 — Board
-- [ ] Columns + cards
-- [ ] Drag and drop with dnd-kit (pointer + keyboard sensors)
-- [ ] Optimistic status change with rollback
+- [x] Columns + cards
+- [x] Drag and drop with dnd-kit (pointer + keyboard sensors)
+- [x] Optimistic status change with rollback
 
 ### M6 — Dashboard
 - [ ] Today view (overdue / today / next 7 days, mark done)
