@@ -1,5 +1,6 @@
 import { Pool } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-serverless";
+import * as schema from "./schema";
 
 // WebSocket Pool driver (not neon-http): changeStatus() needs interactive
 // transactions. Node 22+ provides the global WebSocket the driver uses.
@@ -11,4 +12,4 @@ if (!connectionString) {
 
 const pool = new Pool({ connectionString });
 
-export const db = drizzle({ client: pool });
+export const db = drizzle({ client: pool, schema });
