@@ -83,3 +83,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** The plan put the session guard in `(app)/layout.tsx`. With Cache Components (Next.js 16), a layout that redirects instead of rendering `{children}` drops the page segment and fails instant-navigation validation, and layouts don't re-run on client navigation between sibling pages, so a layout-only check isn't a reliable guard.
 - **Decision:** The `(app)` layout always renders the AppShell and `{children}`; the avatar menu reads the session behind its own `<Suspense>`. Each `(app)` page calls `requireUser()` from `lib/session.ts` inside a `<Suspense>` boundary, which redirects to `/sign-in` when there is no session or the user is deactivated. Server Actions still check the session themselves (hard rule 4).
 - **Consequences:** Every new `(app)` page must call `requireUser()`; it also returns the user id needed to scope queries. Static parts of a page (titles) can render before the redirect, so no user data may sit outside the guarded boundary.
+
+## 014 — No landing page; `/` redirects to sign-in
+*2026-12-06*
+- **Context:** A marketing landing page added little for a personal tracker and duplicated the sign-in page's purpose.
+- **Decision:** Remove the landing page. `/` is a temporary (307) redirect to `/sign-in` in `next.config.ts`; the sign-in page already sends signed-in users on to `/dashboard`.
+- **Consequences:** The sign-in page is the front door. Existing links to `/` (sign-out, logos, 404) keep working through the redirect, at the cost of one extra hop.

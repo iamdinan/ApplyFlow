@@ -62,7 +62,7 @@ Responsive (board scrolls horizontally on mobile) · light/dark mode toggle · s
 ## Routes
 | Route | Auth | Purpose |
 |---|---|---|
-| `/` | Public | Landing + "Sign in with Google" |
+| `/` | Public | Redirects to `/sign-in` (no landing page, decision 014) |
 | `/sign-in` | Public | Sign-in |
 | `/dashboard` | Required | Today view + stats |
 | `/board` | Required | Kanban |
