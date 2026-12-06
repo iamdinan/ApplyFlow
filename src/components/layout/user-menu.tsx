@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Avatar, Menu, Text, UnstyledButton } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { authClient } from "@/lib/auth-client";
+import { useSignOut } from "@/components/auth/use-sign-out";
 
 export function UserMenu({
   name,
@@ -15,21 +13,7 @@ export function UserMenu({
   email: string;
   image: string | null | undefined;
 }) {
-  const router = useRouter();
-
-  async function signOut() {
-    const { error } = await authClient.signOut();
-    if (error) {
-      notifications.show({
-        color: "red",
-        title: "Sign-out failed",
-        message: error.message ?? "Please try again.",
-      });
-      return;
-    }
-    router.push("/");
-    router.refresh();
-  }
+  const { signOut } = useSignOut();
 
   return (
     <Menu position="bottom-end" width={220} withinPortal>

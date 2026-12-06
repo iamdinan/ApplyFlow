@@ -3,6 +3,7 @@ import {
   applicationSchema,
   changeStatusSchema,
   contactSchema,
+  deleteAccountSchema,
   interviewSchema,
 } from "@/lib/validation";
 
@@ -130,5 +131,13 @@ describe("contactSchema", () => {
     expect(contactSchema.safeParse({ name: "  ", role: "", email: "", linkedin: "" }).success).toBe(false);
     const parsed = contactSchema.parse({ name: "Ann", role: "", email: "", linkedin: "" });
     expect(parsed).toEqual({ name: "Ann", role: null, email: null, linkedin: null });
+  });
+});
+
+describe("deleteAccountSchema", () => {
+  it("only accepts the exact confirmation word", () => {
+    expect(deleteAccountSchema.safeParse({ confirm: "DELETE" }).success).toBe(true);
+    expect(deleteAccountSchema.safeParse({ confirm: "delete" }).success).toBe(false);
+    expect(deleteAccountSchema.safeParse({}).success).toBe(false);
   });
 });
