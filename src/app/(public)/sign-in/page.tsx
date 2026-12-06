@@ -56,11 +56,6 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
           </Stack>
         </div>
 
-        <Text size="xs" ta="center">
-          <Link href="/" className={classes.backLink}>
-            ← Back to home
-          </Link>
-        </Text>
       </main>
     </div>
   );
