@@ -20,7 +20,7 @@ One Neon project, one branch per environment. Each environment sets `DATABASE_UR
 |---|---|---|---|
 | `main` | — | Production (Vercel) | Real data. Schema changes only via committed migrations on deploy. |
 | `dev` | `main` | Local `npm run dev` (`.env`) | Can be reset from `main` at any time. |
-| `test` | `main` | Playwright E2E | Seeded test user/session; reset before E2E runs. Wired up in M8. |
+| `test` | `main` | Playwright E2E | Seeded test user/session; reset before E2E runs. Wired up in M9. |
 
 ### Migration flow
 1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.

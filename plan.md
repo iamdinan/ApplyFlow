@@ -21,6 +21,10 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 - Drag to another column → changes status. Optimistic UI; roll back with an error toast on failure.
 - Cards sorted by `updated_at` desc within a column. No manual ordering.
 - Click card → detail page. "Add application" button → create form.
+- Two views, switched with a Board / List control at the top (decision 017):
+  - **Board:** the kanban above. Default at the `md` breakpoint and up.
+  - **List:** one collapsible section per status, stacked vertically in the same order, each with a count. `REJECTED` and `GHOSTED` start collapsed. Same cards and sorting as the board. Status changes from a status select on each card (no drag). Default below `md`.
+  - The user's choice is saved per device and wins over the default.
 
 ### Create / edit application (`/applications/new`, `/applications/[id]/edit`)
 | Field | Required | Validation |
@@ -55,7 +59,7 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 Profile from Google (name, email, avatar), sign out, delete account (with confirmation). Deleting an account is a soft delete: the user is marked deactivated, sessions are ended, and all data stays in the database but is no longer shown or accessible.
 
 ### General
-Responsive (board scrolls horizontally on mobile) · light/dark mode toggle · skeleton loading states · empty states · error toasts · keyboard-accessible (dnd-kit keyboard sensor on).
+Responsive (mobile defaults to the list view; the board view scrolls horizontally when it doesn't fit) · light/dark mode toggle · skeleton loading states · empty states · error toasts · keyboard-accessible (dnd-kit keyboard sensor on).
 
 ---
 
@@ -65,7 +69,7 @@ Responsive (board scrolls horizontally on mobile) · light/dark mode toggle · s
 | `/` | Public | Landing page (decision 015) |
 | `/sign-in` | Public | Sign-in |
 | `/dashboard` | Required | Today view + stats |
-| `/board` | Required | Kanban |
+| `/board` | Required | Kanban or vertical list view |
 | `/applications/new` | Required | Create |
 | `/applications/[id]` | Required | Detail |
 | `/applications/[id]/edit` | Required | Edit / delete |
@@ -131,7 +135,14 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Mobile layout, dark mode toggle
 - [x] Settings page (profile, sign out, delete account = deactivate)
 
-### M8 — Tests & deploy
+### M8 — List view
+- [ ] Board / List switch on `/board` (Mantine `SegmentedControl`); choice saved per device in `localStorage`
+- [ ] Default view when nothing is saved: List below the `md` breakpoint, Board at `md` and up
+- [ ] List view: collapsible section per status with count, `REJECTED` and `GHOSTED` collapsed by default, empty state per section
+- [ ] Status select on list cards; change goes through `changeStatus()`, optimistic with rollback like the board
+- [ ] Unit tests for choosing the default view
+
+### M9 — Tests & deploy
 - [ ] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)
 - [ ] Deploy to Vercel; production env vars
 - [ ] Production Google redirect URI; publish consent screen
@@ -142,6 +153,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [ ] Sign in with Google; users only see their own data
 - [ ] Create, edit, delete applications
 - [ ] Dragging a card changes status and logs an event
+- [ ] Board and list views; list is the default on mobile, and users can switch
 - [ ] Detail page shows timeline, interviews, contacts
 - [ ] Today view lists overdue, today and upcoming actions
 - [ ] Dashboard shows all stats
