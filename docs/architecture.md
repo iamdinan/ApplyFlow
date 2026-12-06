@@ -134,7 +134,7 @@ Index: `(application_id)`.
 - `user` 1 → many `application` (cascade exists at the DB level, but the app never hard-deletes a user; deleting an account only sets `deactivated_at`)
 - `application` 1 → many `status_event`, `interview`, `contact` (delete application → delete children)
 
-### Status rules (`changeStatus`)
+### Status rules (`changeStatus`, `lib/status.ts`)
 1. Runs in one transaction: update `application.status` + `updated_at`, insert `status_event`.
 2. If `to_status` equals the current status, do nothing.
 3. If `to_status = APPLIED` and `applied_at` is null, set `applied_at = now()`.
