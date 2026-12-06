@@ -36,7 +36,7 @@ One Neon project, one branch per environment. Each environment sets `DATABASE_UR
 - `(app)/layout.tsx` renders the AppShell and always renders `{children}`. Every `(app)` page calls `requireUser()` (`lib/session.ts`) inside a `<Suspense>` boundary; it redirects to `/sign-in` if the session is missing **or if the user is deactivated**. Server Actions check the session themselves. See decision 013.
 
 ### Account deactivation (soft delete)
-- Better Auth's `user` gets one extra column, `deactivated_at` (timestamptz, null = active), added via the `user.additionalFields` option (`deactivatedAt`) and generated into `db/schema/auth.ts` by the CLI, never hand-edited.
+- Better Auth's `user` gets one extra column, `deactivated_at` (`timestamp` holding UTC like the other Better Auth columns, decision 012; null = active), added via the `user.additionalFields` option (`deactivatedAt`) and generated into `db/schema/auth.ts` by the CLI, never hand-edited.
 - `deleteAccount` sets `deactivated_at = now()` and deletes the user's `session` rows. Nothing else is written or removed.
 - All of the user's data (`application`, `status_event`, `interview`, `contact`) stays in place. It is hidden because every query is scoped to the session user and a deactivated user cannot hold a session; no per-row flag is needed.
 - Sign-in is rejected for a deactivated user (a Better Auth `databaseHooks.session.create.before` hook returns false). There is no reactivation flow in this version.
@@ -138,8 +138,9 @@ Index: `(application_id)`.
 1. Runs in one transaction: update `application.status` + `updated_at`, insert `status_event`.
 2. If `to_status` equals the current status, do nothing.
 3. If `to_status = APPLIED` and `applied_at` is null, set `applied_at = now()`.
-4. `createApplication` inserts an initial event with `from_status = null`.
-5. Requires the `neon-serverless` driver (WebSocket Pool); `neon-http` cannot run interactive transactions.
+4. `createApplication` inserts the application and an initial event with `from_status = null` in one transaction. Like rule 3, an application created as `APPLIED` without an applied date gets `applied_at = now()`.
+5. `updateApplication` updates the other fields and then calls `changeStatus` in the same transaction.
+6. Requires the `neon-serverless` driver (WebSocket Pool); `neon-http` cannot run interactive transactions.
 
 ### Worked example
 1. Save a WSO2 internship → `application` (`WISHLIST`) + event (null → `WISHLIST`).
@@ -168,15 +169,17 @@ Rates show "—" when total is 0. Logic lives in `lib/stats.ts` and is unit test
 ## Today view query
 Applications where `next_action_at` is not null, status not in (`REJECTED`, `GHOSTED`), and `next_action_at` ≤ end of today + 7 days (user's local time). Grouped Overdue / Today / Next 7 days.
 
+The server doesn't know the user's time zone, so it fetches up to now + 9 days (`todayQueryUpperBound`) and the browser does the exact cut-off and grouping (`groupNextActions`). Both live in `lib/today.ts` and are unit tested.
+
 ---
 
 ## Non-functional
-- Responsive; board scrolls horizontally on mobile.
+- Responsive; the board scrolls horizontally when its columns don't fit. A vertical list view, the default on mobile, is planned in M8 (decision 017).
 - Light/dark mode via Mantine color scheme.
 - Skeleton loading states, empty states, error notifications.
 - Keyboard accessible; dnd-kit keyboard sensor enabled.
 - Dates stored UTC, displayed in local time.
 
 ## Testing
-- **Unit (Vitest):** Zod schemas, `changeStatus` rules, stats calculations.
-- **E2E (Playwright):** create → move on board → timeline shows events → mark next action done. Uses a seeded test user/session; does not go through real Google sign-in.
+- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping and optimistic moves (`lib/board.ts`), Today view grouping (`lib/today.ts`).
+- **E2E (Playwright, `tests/e2e/`):** today, a smoke test and signed-out checks (protected pages redirect to `/sign-in`, the auth API responds). Planned for M9: create → move on board → timeline shows events → mark next action done, using a seeded test user/session instead of real Google sign-in.

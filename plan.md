@@ -33,8 +33,8 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 | Role | Yes | 1–200 chars |
 | Status | Yes | default `WISHLIST` |
 | Source | Yes | default `OTHER` |
-| Job URL | No | valid URL |
-| Applied date | No | not in the future |
+| Job URL | No | valid http(s) URL |
+| Applied date | No | not in the future (one day of slack for time zones) |
 | Resume version | No | ≤ 100 chars |
 | Next action date | No | date |
 | Next action note | No | ≤ 300 chars; required if next action date set |
@@ -56,7 +56,7 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 - Empty state when there are no applications.
 
 ### Settings (`/settings`)
-Profile from Google (name, email, avatar), sign out, delete account (with confirmation). Deleting an account is a soft delete: the user is marked deactivated, sessions are ended, and all data stays in the database but is no longer shown or accessible.
+Profile from Google (name, email, avatar), appearance (Light / Dark / System), sign out, delete account (type DELETE to confirm). Deleting an account is a soft delete: the user is marked deactivated, sessions are ended, and all data stays in the database but is no longer shown or accessible.
 
 ### General
 Responsive (mobile defaults to the list view; the board view scrolls horizontally when it doesn't fit) · light/dark mode toggle · skeleton loading states · empty states · error toasts · keyboard-accessible (dnd-kit keyboard sensor on).

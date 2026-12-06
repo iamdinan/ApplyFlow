@@ -70,7 +70,7 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 *2026-12-06*
 - **Context:** Local development and E2E tests write throwaway data and run migrations; doing that against the production database risks real data. Neon branches are cheap copy-on-write copies of a database.
 - **Decision:** One Neon project with branches `main` (production, Vercel), `dev` (child of `main`, local `npm run dev`) and `test` (child of `main`, Playwright E2E). Each environment points at its branch through `DATABASE_URL`. Schema changes ship as committed `drizzle-kit generate` migrations, applied to `dev` first and to `main` only on deploy; `drizzle-kit push` is never used against `main`. Per-PR preview branches (Neon's Vercel integration) are deferred.
-- **Consequences:** No code change beyond reading `DATABASE_URL`. `dev` and `test` can be reset from `main` at any time. E2E needs its own `DATABASE_URL` (set up in M9, Tests & deploy; this was M8 until decision 017 added the list view milestone). Migration files in `drizzle/` are the only path for schema changes to production.
+- **Consequences:** No code change beyond reading `DATABASE_URL`. `dev` and `test` can be reset from `main` at any time. E2E needs its own `DATABASE_URL` (set up in M8). Migration files in `drizzle/` are the only path for schema changes to production.
 
 ## 012 — Better Auth tables use `timestamp` (no time zone)
 *2026-12-06*
