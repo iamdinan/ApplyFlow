@@ -10,18 +10,11 @@ import {
   FAILED,
   SIGNED_OUT,
   currentUserId,
+  ownedApplicationIds,
   revalidateApplicationViews,
 } from "./shared";
 
 const NOT_FOUND = { ok: false, error: "Interview not found." } as const;
-
-/** Ids of the user's applications, for scoping child rows (hard rule 3). */
-function ownedApplicationIds(userId: string) {
-  return db
-    .select({ id: application.id })
-    .from(application)
-    .where(eq(application.userId, userId));
-}
 
 export async function createInterview(
   applicationId: unknown,

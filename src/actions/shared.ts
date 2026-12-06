@@ -1,4 +1,7 @@
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { db } from "@/db";
+import { application } from "@/db/schema";
 import { getSession } from "@/lib/session";
 
 // Helpers shared by the Server Action modules. Not a "use server" file, so
@@ -25,4 +28,12 @@ export function revalidateApplicationViews(id?: string) {
     revalidatePath(`/applications/${id}`);
     revalidatePath(`/applications/${id}/edit`);
   }
+}
+
+/** Subquery of the user's application ids, for scoping child rows (hard rule 3). */
+export function ownedApplicationIds(userId: string) {
+  return db
+    .select({ id: application.id })
+    .from(application)
+    .where(eq(application.userId, userId));
 }

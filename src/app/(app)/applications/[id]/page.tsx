@@ -13,6 +13,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { ContactsSection } from "@/components/applications/contacts-section";
 import { InterviewsSection } from "@/components/applications/interviews-section";
 import { LocalDate } from "@/components/applications/local-date";
 import { NextActionCard } from "@/components/applications/next-action-card";
@@ -21,7 +22,7 @@ import { StatusTimeline } from "@/components/applications/status-timeline";
 import { LinkButton } from "@/components/layout/link-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { db } from "@/db";
-import { application, interview, statusEvent } from "@/db/schema";
+import { application, contact, interview, statusEvent } from "@/db/schema";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { requireUser } from "@/lib/session";
 import { idSchema } from "@/lib/validation";
@@ -52,7 +53,7 @@ async function ApplicationDetail({
     .where(and(eq(application.id, parsedId.data), eq(application.userId, user.id)));
   if (!row) notFound();
 
-  const [events, interviews] = await Promise.all([
+  const [events, interviews, contacts] = await Promise.all([
     db
       .select({
         id: statusEvent.id,
@@ -74,6 +75,17 @@ async function ApplicationDetail({
       .from(interview)
       .where(eq(interview.applicationId, row.id))
       .orderBy(asc(interview.round), asc(interview.scheduledAt), asc(interview.createdAt)),
+    db
+      .select({
+        id: contact.id,
+        name: contact.name,
+        role: contact.role,
+        email: contact.email,
+        linkedin: contact.linkedin,
+      })
+      .from(contact)
+      .where(eq(contact.applicationId, row.id))
+      .orderBy(asc(contact.createdAt)),
   ]);
 
   return (
@@ -119,6 +131,8 @@ async function ApplicationDetail({
             </Card>
 
             <InterviewsSection applicationId={row.id} interviews={interviews} />
+
+            <ContactsSection applicationId={row.id} contacts={contacts} />
 
             <Card>
               <Title order={4} mb="sm">

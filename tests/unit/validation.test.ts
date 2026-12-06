@@ -99,6 +99,19 @@ describe("interviewSchema", () => {
     expect(interviewSchema.parse({ round: "2", type: "TECHNICAL", scheduledAt: "", notes: "" }).round).toBe(2);
     expect(interviewSchema.safeParse({ round: 0, type: "HR", scheduledAt: null, notes: "" }).success).toBe(false);
   });
+
+  it("normalises empty fields and accepts a Date for scheduledAt", () => {
+    const empty = interviewSchema.parse({ round: 1, type: "OTHER", scheduledAt: "", notes: "  " });
+    expect(empty.scheduledAt).toBeNull();
+    expect(empty.notes).toBeNull();
+    const at = new Date("2026-12-08T09:30:00Z");
+    expect(interviewSchema.parse({ round: 1, type: "HR", scheduledAt: at, notes: "" }).scheduledAt).toEqual(at);
+  });
+
+  it("rejects fractional rounds and unknown types", () => {
+    expect(interviewSchema.safeParse({ round: 1.5, type: "HR", scheduledAt: null, notes: "" }).success).toBe(false);
+    expect(interviewSchema.safeParse({ round: 1, type: "LUNCH", scheduledAt: null, notes: "" }).success).toBe(false);
+  });
 });
 
 describe("contactSchema", () => {
@@ -111,5 +124,11 @@ describe("contactSchema", () => {
       linkedin: "https://www.linkedin.com/in/ann",
     });
     expect(parsed.email).toBe("ann@example.com");
+  });
+
+  it("requires a name and turns empty optional fields into null", () => {
+    expect(contactSchema.safeParse({ name: "  ", role: "", email: "", linkedin: "" }).success).toBe(false);
+    const parsed = contactSchema.parse({ name: "Ann", role: "", email: "", linkedin: "" });
+    expect(parsed).toEqual({ name: "Ann", role: null, email: null, linkedin: null });
   });
 });
