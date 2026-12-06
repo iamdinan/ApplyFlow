@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M1**
+**Current milestone: M2** (code done; awaiting Google sign-in check)
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -99,11 +99,11 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Vitest and Playwright configured with one passing smoke test
 
 ### M2 — Auth
-- [ ] Better Auth server + client config with Google provider and Drizzle adapter; `deactivatedAt` as a user `additionalField`
-- [ ] Generate auth schema, run first migration
-- [ ] `/api/auth/[...all]` handler
-- [ ] Landing and sign-in pages; sign-out
-- [ ] `(app)` layout: session guard + AppShell with sidebar/header
+- [x] Better Auth server + client config with Google provider and Drizzle adapter; `deactivatedAt` as a user `additionalField`
+- [x] Generate auth schema, run first migration
+- [x] `/api/auth/[...all]` handler
+- [x] Landing and sign-in pages; sign-out
+- [x] `(app)` layout: session guard + AppShell with sidebar/header (guard is per page, see decision 013)
 
 ### M3 — Core data
 - [ ] App schema (`application`, `status_event`, `interview`, `contact`) + migration
