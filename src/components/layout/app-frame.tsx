@@ -3,8 +3,10 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppShell, Burger, Group, NavLink, Text } from "@mantine/core";
+import { AppShell, Burger, Group, NavLink } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { ColorSchemeToggle } from "./color-scheme-toggle";
+import { Logo } from "./logo";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -37,9 +39,18 @@ export function AppFrame({
               size="sm"
               aria-label="Toggle navigation"
             />
-            <Text fw={700}>Job Tracker</Text>
+            <Link
+              href="/dashboard"
+              aria-label="ApplyFlow dashboard"
+              style={{ color: "inherit", textDecoration: "none" }}
+            >
+              <Logo size={28} textSize="md" />
+            </Link>
           </Group>
-          {userMenu}
+          <Group gap="sm">
+            <ColorSchemeToggle />
+            {userMenu}
+          </Group>
         </Group>
       </AppShell.Header>
 

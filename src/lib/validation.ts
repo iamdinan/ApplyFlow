@@ -97,3 +97,12 @@ export const contactSchema = z.object({
   linkedin: optionalUrl("LinkedIn"),
 });
 export type ContactInput = z.output<typeof contactSchema>;
+
+/** Deleting an account (soft delete) requires typing DELETE to confirm. */
+export const DELETE_ACCOUNT_CONFIRMATION = "DELETE";
+export const deleteAccountSchema = z.object({
+  confirm: z.literal(DELETE_ACCOUNT_CONFIRMATION, {
+    error: `Type ${DELETE_ACCOUNT_CONFIRMATION} to confirm`,
+  }),
+});
+export type DeleteAccountInput = z.output<typeof deleteAccountSchema>;

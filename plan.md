@@ -62,7 +62,7 @@ Responsive (board scrolls horizontally on mobile) · light/dark mode toggle · s
 ## Routes
 | Route | Auth | Purpose |
 |---|---|---|
-| `/` | Public | Landing + "Sign in with Google" |
+| `/` | Public | Landing page (decision 015) |
 | `/sign-in` | Public | Sign-in |
 | `/dashboard` | Required | Today view + stats |
 | `/board` | Required | Kanban |
@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M4**
+**Current milestone: M8**
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -112,24 +112,24 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Create, list, edit, delete application (interim list on `/board` until M5)
 
 ### M4 — Detail page
-- [ ] Header with status select, next action block, timeline
-- [ ] Interviews CRUD
-- [ ] Contacts CRUD
+- [x] Header with status select, next action block, timeline
+- [x] Interviews CRUD
+- [x] Contacts CRUD
 
 ### M5 — Board
-- [ ] Columns + cards
-- [ ] Drag and drop with dnd-kit (pointer + keyboard sensors)
-- [ ] Optimistic status change with rollback
+- [x] Columns + cards
+- [x] Drag and drop with dnd-kit (pointer + keyboard sensors)
+- [x] Optimistic status change with rollback
 
 ### M6 — Dashboard
-- [ ] Today view (overdue / today / next 7 days, mark done)
-- [ ] Stats queries in `lib/stats.ts` with unit tests
-- [ ] Stat cards + charts (`@mantine/charts`)
+- [x] Today view (overdue / today / next 7 days, mark done)
+- [x] Stats queries in `lib/stats.ts` with unit tests
+- [x] Stat cards + charts (`@mantine/charts`)
 
 ### M7 — Polish
-- [ ] Empty and loading states everywhere
-- [ ] Mobile layout, dark mode toggle
-- [ ] Settings page (profile, sign out, delete account = deactivate)
+- [x] Empty and loading states everywhere
+- [x] Mobile layout, dark mode toggle
+- [x] Settings page (profile, sign out, delete account = deactivate)
 
 ### M8 — Tests & deploy
 - [ ] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)

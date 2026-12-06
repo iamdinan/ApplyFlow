@@ -12,7 +12,7 @@ import { Providers } from "@/components/layout/providers";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "Job Application Tracker",
+  title: "ApplyFlow",
   description: "Track where every job application stands and what to do next.",
 };
 

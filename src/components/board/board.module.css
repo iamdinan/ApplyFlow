@@ -1,0 +1,69 @@
+/* Columns scroll horizontally when they don't fit (mobile and narrow screens). */
+.scroller {
+  overflow-x: auto;
+  padding-bottom: var(--mantine-spacing-sm);
+  margin-inline: calc(var(--mantine-spacing-md) * -1);
+  padding-inline: var(--mantine-spacing-md);
+}
+
+.columns {
+  min-width: max-content;
+}
+
+.column {
+  width: 272px;
+  flex-shrink: 0;
+  padding: var(--mantine-spacing-xs);
+  border-radius: var(--mantine-radius-md);
+  background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  border: 1px solid transparent;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.column[data-over] {
+  border-color: var(--mantine-primary-color-filled);
+  background-color: var(--mantine-primary-color-light);
+}
+
+.cards {
+  min-height: 72px;
+}
+
+.empty {
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-xs);
+  border: 1px dashed light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  border-radius: var(--mantine-radius-md);
+}
+
+.cardLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mantine-radius-md);
+  touch-action: manipulation;
+  /* Long press starts a touch drag; don't open the link menu or select text. */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.cardLink[data-dragging] {
+  opacity: 0.4;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.overlay {
+  cursor: grabbing;
+  box-shadow: var(--mantine-shadow-md);
+  border-radius: var(--mantine-radius-md);
+  transform: rotate(2deg);
+}
