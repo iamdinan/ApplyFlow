@@ -33,7 +33,7 @@ One Neon project, one branch per environment. Each environment sets `DATABASE_UR
 ## Authentication
 - Better Auth with `socialProviders.google` only. Drizzle adapter, `provider: "pg"`.
 - Better Auth owns `user`, `session`, `account` (holds the Google link) and `verification`. Generated with the Better Auth CLI into `db/schema/auth.ts`; the app doesn't modify these tables directly.
-- `(app)/layout.tsx` checks the session on the server and redirects to `/sign-in` if missing **or if the user is deactivated**.
+- `(app)/layout.tsx` renders the AppShell and always renders `{children}`. Every `(app)` page calls `requireUser()` (`lib/session.ts`) inside a `<Suspense>` boundary; it redirects to `/sign-in` if the session is missing **or if the user is deactivated**. Server Actions check the session themselves. See decision 013.
 
 ### Account deactivation (soft delete)
 - Better Auth's `user` gets one extra column, `deactivated_at` (timestamptz, null = active), added via the `user.additionalFields` option (`deactivatedAt`) and generated into `db/schema/auth.ts` by the CLI, never hand-edited.
