@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { notFound } from "next/navigation";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import {
   Anchor,
   Badge,
@@ -13,6 +13,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
+import { InterviewsSection } from "@/components/applications/interviews-section";
 import { LocalDate } from "@/components/applications/local-date";
 import { NextActionCard } from "@/components/applications/next-action-card";
 import { StatusSelect } from "@/components/applications/status-select";
@@ -20,7 +21,7 @@ import { StatusTimeline } from "@/components/applications/status-timeline";
 import { LinkButton } from "@/components/layout/link-button";
 import { PageHeader } from "@/components/layout/page-header";
 import { db } from "@/db";
-import { application, statusEvent } from "@/db/schema";
+import { application, interview, statusEvent } from "@/db/schema";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { requireUser } from "@/lib/session";
 import { idSchema } from "@/lib/validation";
@@ -51,16 +52,29 @@ async function ApplicationDetail({
     .where(and(eq(application.id, parsedId.data), eq(application.userId, user.id)));
   if (!row) notFound();
 
-  const events = await db
-    .select({
-      id: statusEvent.id,
-      fromStatus: statusEvent.fromStatus,
-      toStatus: statusEvent.toStatus,
-      createdAt: statusEvent.createdAt,
-    })
-    .from(statusEvent)
-    .where(eq(statusEvent.applicationId, row.id))
-    .orderBy(desc(statusEvent.createdAt));
+  const [events, interviews] = await Promise.all([
+    db
+      .select({
+        id: statusEvent.id,
+        fromStatus: statusEvent.fromStatus,
+        toStatus: statusEvent.toStatus,
+        createdAt: statusEvent.createdAt,
+      })
+      .from(statusEvent)
+      .where(eq(statusEvent.applicationId, row.id))
+      .orderBy(desc(statusEvent.createdAt)),
+    db
+      .select({
+        id: interview.id,
+        round: interview.round,
+        type: interview.type,
+        scheduledAt: interview.scheduledAt,
+        notes: interview.notes,
+      })
+      .from(interview)
+      .where(eq(interview.applicationId, row.id))
+      .orderBy(asc(interview.round), asc(interview.scheduledAt), asc(interview.createdAt)),
+  ]);
 
   return (
     <>
@@ -103,6 +117,8 @@ async function ApplicationDetail({
                 )}
               </Group>
             </Card>
+
+            <InterviewsSection applicationId={row.id} interviews={interviews} />
 
             <Card>
               <Title order={4} mb="sm">
