@@ -1,7 +1,27 @@
 "use client";
 
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  pointerWithin,
+  rectIntersection,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragStartEvent,
+  type KeyboardCoordinateGetter,
+} from "@dnd-kit/core";
 import { Badge, Box, Group, Stack, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { changeStatus } from "@/actions/applications";
 import { groupByStatus, type BoardCard } from "@/lib/board";
 import {
   APPLICATION_STATUSES,
@@ -12,23 +32,158 @@ import {
 import { BoardCardView } from "./board-card";
 import classes from "./board.module.css";
 
+function isStatus(id: unknown): id is ApplicationStatus {
+  return APPLICATION_STATUSES.some((s) => s === id);
+}
+
+// Pointer: the column under the pointer. Keyboard has no pointer, so fall
+// back to the column the dragged card overlaps most.
+const collisionDetection: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : rectIntersection(args);
+};
+
+// Left/right arrows jump a whole column; up/down do nothing (no manual order).
+const coordinateGetter: KeyboardCoordinateGetter = (event, { context, currentCoordinates }) => {
+  const step = event.code === "ArrowRight" ? 1 : event.code === "ArrowLeft" ? -1 : 0;
+  if (step === 0) return undefined;
+  event.preventDefault();
+
+  const { over, active, droppableRects, collisionRect } = context;
+  const fromId: unknown = over?.id ?? active?.data.current?.status;
+  if (!isStatus(fromId) || !collisionRect) return undefined;
+  const target = APPLICATION_STATUSES[APPLICATION_STATUSES.indexOf(fromId) + step];
+  const rect = target ? droppableRects.get(target) : undefined;
+  if (!rect) return undefined;
+  return {
+    x: rect.left + (rect.width - collisionRect.width) / 2,
+    y: currentCoordinates.y,
+  };
+};
+
 export function Board({ cards }: { cards: BoardCard[] }) {
   const columns = groupByStatus(cards);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  // A drop can end with a click on the card underneath; don't navigate then.
+  const suppressClick = useRef(false);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      // Enter stays "open card"; Space picks up and drops.
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
+      coordinateGetter,
+    }),
+  );
+
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  const activeCard = activeId ? byId.get(activeId) : undefined;
+
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      `Picked up ${byId.get(String(active.id))?.company ?? "card"}. Use left and right arrows to change column, space to drop, escape to cancel.`,
+    onDragOver: ({ over }) =>
+      isStatus(over?.id) ? `Over ${STATUS_LABELS[over.id]}.` : "Not over a column.",
+    onDragEnd: ({ active, over }) =>
+      isStatus(over?.id)
+        ? `Dropped ${byId.get(String(active.id))?.company ?? "card"} in ${STATUS_LABELS[over.id]}.`
+        : "Dropped. Status unchanged.",
+    onDragCancel: () => "Move cancelled. Status unchanged.",
+  };
+
+  function endDrag() {
+    setActiveId(null);
+    suppressClick.current = true;
+    setTimeout(() => {
+      suppressClick.current = false;
+    }, 0);
+  }
+
+  function handleDragStart(event: DragStartEvent) {
+    setActiveId(String(event.active.id));
+  }
+
+  async function handleDragEnd(event: DragEndEvent) {
+    endDrag();
+    const card = byId.get(String(event.active.id));
+    const to = event.over?.id;
+    if (!card || !isStatus(to) || to === card.status) return;
+
+    setPendingIds((ids) => new Set(ids).add(card.id));
+    const result = await changeStatus({ applicationId: card.id, status: to });
+    setPendingIds((ids) => {
+      const next = new Set(ids);
+      next.delete(card.id);
+      return next;
+    });
+    if (!result.ok) {
+      notifications.show({
+        color: "red",
+        title: "Couldn't move card",
+        message: result.error,
+      });
+    }
+  }
+
+  function handleCardClick(event: MouseEvent) {
+    if (suppressClick.current) event.preventDefault();
+  }
 
   return (
-    <Box className={classes.scroller}>
-      <Group align="flex-start" gap="md" wrap="nowrap" className={classes.columns}>
-        {APPLICATION_STATUSES.map((status) => (
-          <BoardColumn key={status} status={status} cards={columns[status]} />
-        ))}
-      </Group>
-    </Box>
+    <DndContext
+      id="board"
+      sensors={sensors}
+      collisionDetection={collisionDetection}
+      accessibility={{ announcements }}
+      onDragStart={handleDragStart}
+      onDragEnd={handleDragEnd}
+      onDragCancel={endDrag}
+    >
+      <Box className={classes.scroller}>
+        <Group align="stretch" gap="md" wrap="nowrap" className={classes.columns}>
+          {APPLICATION_STATUSES.map((status) => (
+            <BoardColumn key={status} status={status} count={columns[status].length}>
+              {columns[status].map((card) => (
+                <DraggableCard
+                  key={card.id}
+                  card={card}
+                  disabled={pendingIds.has(card.id)}
+                  onClick={handleCardClick}
+                />
+              ))}
+            </BoardColumn>
+          ))}
+        </Group>
+      </Box>
+      <DragOverlay dropAnimation={null}>
+        {activeCard ? (
+          <div className={classes.overlay}>
+            <BoardCardView card={activeCard} />
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
   );
 }
 
-function BoardColumn({ status, cards }: { status: ApplicationStatus; cards: BoardCard[] }) {
+function BoardColumn({
+  status,
+  count,
+  children,
+}: {
+  status: ApplicationStatus;
+  count: number;
+  children: ReactNode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: status });
   return (
-    <section className={classes.column} aria-label={STATUS_LABELS[status]}>
+    <section
+      ref={setNodeRef}
+      className={classes.column}
+      aria-label={`${STATUS_LABELS[status]}, ${count} ${count === 1 ? "application" : "applications"}`}
+      data-over={isOver || undefined}
+    >
       <Group justify="space-between" mb="sm" px={4}>
         <Group gap={8}>
           <Box className={classes.dot} bg={STATUS_COLORS[status]} />
@@ -37,22 +192,50 @@ function BoardColumn({ status, cards }: { status: ApplicationStatus; cards: Boar
           </Text>
         </Group>
         <Badge size="sm" variant="light" color="gray" circle>
-          {cards.length}
+          {count}
         </Badge>
       </Group>
       <Stack gap="xs" className={classes.cards}>
-        {cards.length === 0 ? (
+        {count === 0 ? (
           <Text size="xs" c="dimmed" ta="center" className={classes.empty}>
             No applications
           </Text>
         ) : (
-          cards.map((card) => (
-            <Link key={card.id} href={`/applications/${card.id}`} className={classes.cardLink}>
-              <BoardCardView card={card} />
-            </Link>
-          ))
+          children
         )}
       </Stack>
     </section>
+  );
+}
+
+function DraggableCard({
+  card,
+  disabled,
+  onClick,
+}: {
+  card: BoardCard;
+  disabled: boolean;
+  onClick: (event: MouseEvent) => void;
+}) {
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+    id: card.id,
+    data: { status: card.status },
+    disabled,
+  });
+  return (
+    <Link
+      ref={setNodeRef}
+      href={`/applications/${card.id}`}
+      className={classes.cardLink}
+      data-dragging={isDragging || undefined}
+      aria-busy={disabled || undefined}
+      onClick={onClick}
+      {...attributes}
+      {...listeners}
+      // Keep native link semantics (dnd-kit sets role="button").
+      role={undefined}
+    >
+      <BoardCardView card={card} />
+    </Link>
   );
 }
