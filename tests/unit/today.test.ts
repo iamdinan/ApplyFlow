@@ -1,0 +1,71 @@
+import { describe, expect, it } from "vitest";
+import { groupNextActions, todayQueryUpperBound, type NextActionItem } from "@/lib/today";
+
+// Local times: the grouping is done in the runtime's time zone.
+const NOW = new Date(2026, 11, 6, 15, 30); // Sun 6 Dec 2026, 15:30 local
+
+function item(id: string, at: Date, overrides: Partial<NextActionItem> = {}): NextActionItem {
+  return {
+    id,
+    company: `Company ${id}`,
+    role: "Engineer",
+    status: "APPLIED",
+    nextActionAt: at,
+    nextActionNote: "Follow up",
+    ...overrides,
+  };
+}
+
+const ids = (list: NextActionItem[]) => list.map((i) => i.id);
+
+describe("groupNextActions", () => {
+  it("splits into overdue, today and the next 7 days", () => {
+    const groups = groupNextActions(
+      [
+        item("yesterday", new Date(2026, 11, 5)),
+        item("today-midnight", new Date(2026, 11, 6)),
+        item("today-late", new Date(2026, 11, 6, 23, 59)),
+        item("tomorrow", new Date(2026, 11, 7)),
+        item("day7", new Date(2026, 11, 13, 23, 59)),
+        item("day8", new Date(2026, 11, 14)),
+      ],
+      NOW,
+    );
+    expect(ids(groups.overdue)).toEqual(["yesterday"]);
+    expect(ids(groups.today)).toEqual(["today-midnight", "today-late"]);
+    expect(ids(groups.upcoming)).toEqual(["tomorrow", "day7"]);
+  });
+
+  it("excludes rejected and ghosted applications", () => {
+    const groups = groupNextActions(
+      [
+        item("rejected", new Date(2026, 11, 5), { status: "REJECTED" }),
+        item("ghosted", new Date(2026, 11, 6), { status: "GHOSTED" }),
+        item("wishlist", new Date(2026, 11, 6), { status: "WISHLIST" }),
+      ],
+      NOW,
+    );
+    expect(ids(groups.overdue)).toEqual([]);
+    expect(ids(groups.today)).toEqual(["wishlist"]);
+  });
+
+  it("sorts each group earliest first", () => {
+    const groups = groupNextActions(
+      [item("b", new Date(2026, 11, 3)), item("a", new Date(2026, 10, 20))],
+      NOW,
+    );
+    expect(ids(groups.overdue)).toEqual(["a", "b"]);
+  });
+
+  it("returns empty groups for no items", () => {
+    expect(groupNextActions([], NOW)).toEqual({ overdue: [], today: [], upcoming: [] });
+  });
+});
+
+describe("todayQueryUpperBound", () => {
+  it("reaches past the end of today + 7 days in any time zone", () => {
+    // Local end of (today + 7 days) is at most 8 days after any instant.
+    const bound = todayQueryUpperBound(NOW);
+    expect(bound.getTime() - NOW.getTime()).toBeGreaterThanOrEqual(8 * 24 * 3600 * 1000);
+  });
+});
