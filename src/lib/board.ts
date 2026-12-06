@@ -1,22 +1,20 @@
-import {
-  APPLICATION_STATUSES,
-  type ApplicationSource,
-  type ApplicationStatus,
-} from "./constants";
+import type { Application } from "@/db/schema";
+import { APPLICATION_STATUSES, type ApplicationStatus } from "./constants";
 
 // Pure board logic (no React, no DB) so it can be unit tested.
 
-export type BoardCard = {
-  id: string;
-  company: string;
-  role: string;
-  status: ApplicationStatus;
-  source: ApplicationSource;
-  appliedAt: Date | null;
-  nextActionAt: Date | null;
-  nextActionNote: string | null;
-  updatedAt: Date;
-};
+export type BoardCard = Pick<
+  Application,
+  | "id"
+  | "company"
+  | "role"
+  | "status"
+  | "source"
+  | "appliedAt"
+  | "nextActionAt"
+  | "nextActionNote"
+  | "updatedAt"
+>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

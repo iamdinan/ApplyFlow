@@ -1,9 +1,10 @@
 import { Suspense } from "react";
-import { LinkButton } from "@/components/layout/link-button";
 import { desc, eq } from "drizzle-orm";
-import { Card, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { Group, Skeleton, Stack } from "@mantine/core";
 import { Board } from "@/components/board/board";
-import { PageHeader } from "@/components/layout/page-header";
+import { LinkButton } from "@/components/ui/link-button";
+import { MessageCard } from "@/components/ui/message-card";
+import { PageHeader } from "@/components/ui/page-header";
 import { db } from "@/db";
 import { application } from "@/db/schema";
 import { requireUser } from "@/lib/session";
@@ -51,18 +52,12 @@ async function BoardContent() {
 
 function EmptyState() {
   return (
-    <Card py={48}>
-      <Stack align="center" gap="xs">
-        <Title order={3}>No applications yet</Title>
-        <Text c="dimmed" ta="center" maw={420}>
-          Add the first job or internship you&apos;re interested in. You can
-          track its status, next steps and notes from here.
-        </Text>
-        <LinkButton href="/applications/new" mt="sm">
-          Add application
-        </LinkButton>
-      </Stack>
-    </Card>
+    <MessageCard
+      title="No applications yet"
+      message="Add the first job or internship you're interested in. You can track its status, next steps and notes from here."
+    >
+      <LinkButton href="/applications/new">Add application</LinkButton>
+    </MessageCard>
   );
 }
 

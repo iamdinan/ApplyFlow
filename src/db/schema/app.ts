@@ -140,7 +140,6 @@ export const contactRelations = relations(contact, ({ one }) => ({
 }));
 
 export type Application = typeof application.$inferSelect;
-export type NewApplication = typeof application.$inferInsert;
 export type StatusEvent = typeof statusEvent.$inferSelect;
 export type Interview = typeof interview.$inferSelect;
 export type Contact = typeof contact.$inferSelect;

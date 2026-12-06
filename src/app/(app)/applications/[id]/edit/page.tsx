@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { ApplicationForm, FormSkeleton } from "@/components/applications/application-form";
 import { DeleteApplicationButton } from "@/components/applications/delete-application-button";
-import { PageHeader } from "@/components/layout/page-header";
+import { PageHeader } from "@/components/ui/page-header";
 import { Skeleton, Stack } from "@mantine/core";
 import { db } from "@/db";
 import { application } from "@/db/schema";

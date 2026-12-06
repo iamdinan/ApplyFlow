@@ -42,8 +42,8 @@ const requiredText = (max: number, label: string) =>
 
 export const idSchema = z.uuid({ error: "Invalid id" });
 
-export const applicationStatusSchema = z.enum(APPLICATION_STATUSES);
-export const applicationSourceSchema = z.enum(APPLICATION_SOURCES);
+const applicationStatusSchema = z.enum(APPLICATION_STATUSES);
+const applicationSourceSchema = z.enum(APPLICATION_SOURCES);
 
 export const applicationSchema = z
   .object({
@@ -67,13 +67,11 @@ export const applicationSchema = z
     message: "Add a note for the next action",
   });
 
-export type ApplicationInput = z.output<typeof applicationSchema>;
 
 export const changeStatusSchema = z.object({
   applicationId: idSchema,
   status: applicationStatusSchema,
 });
-export type ChangeStatusInput = z.output<typeof changeStatusSchema>;
 
 export const interviewSchema = z.object({
   round: z.coerce
@@ -85,7 +83,6 @@ export const interviewSchema = z.object({
   scheduledAt: optionalDate,
   notes: optionalText(5000, "Notes"),
 });
-export type InterviewInput = z.output<typeof interviewSchema>;
 
 export const contactSchema = z.object({
   name: requiredText(200, "Name"),
@@ -96,7 +93,6 @@ export const contactSchema = z.object({
   ),
   linkedin: optionalUrl("LinkedIn"),
 });
-export type ContactInput = z.output<typeof contactSchema>;
 
 /** Deleting an account (soft delete) requires typing DELETE to confirm. */
 export const DELETE_ACCOUNT_CONFIRMATION = "DELETE";
@@ -105,4 +101,3 @@ export const deleteAccountSchema = z.object({
     error: `Type ${DELETE_ACCOUNT_CONFIRMATION} to confirm`,
   }),
 });
-export type DeleteAccountInput = z.output<typeof deleteAccountSchema>;

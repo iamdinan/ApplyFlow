@@ -15,16 +15,11 @@ import {
 import { schemaResolver, useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { createContact, deleteContact, updateContact } from "@/actions/contacts";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
+import type { Contact } from "@/db/schema";
 import { contactSchema } from "@/lib/validation";
-import { ConfirmDeleteButton } from "./confirm-delete-button";
 
-export type ContactItem = {
-  id: string;
-  name: string;
-  role: string | null;
-  email: string | null;
-  linkedin: string | null;
-};
+type ContactItem = Pick<Contact, "id" | "name" | "role" | "email" | "linkedin">;
 
 type FormValues = {
   name: string;

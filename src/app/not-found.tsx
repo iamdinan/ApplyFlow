@@ -1,5 +1,5 @@
 import { Center, Paper, Stack, Text, Title } from "@mantine/core";
-import { LinkButton } from "@/components/layout/link-button";
+import { LinkButton } from "@/components/ui/link-button";
 
 // Unmatched URLs anywhere in the app.
 export default function NotFound() {

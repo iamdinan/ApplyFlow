@@ -2,7 +2,7 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { application, interview } from "@/db/schema";
+import { interview } from "@/db/schema";
 import { firstIssue, type ActionResult } from "@/lib/action-result";
 import { idSchema, interviewSchema } from "@/lib/validation";
 import {
@@ -11,6 +11,7 @@ import {
   SIGNED_OUT,
   currentUserId,
   ownedApplicationIds,
+  ownsApplication,
   revalidateApplicationViews,
 } from "./shared";
 
@@ -29,15 +30,11 @@ export async function createInterview(
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
 
   try {
-    const [owned] = await db
-      .select({ id: application.id })
-      .from(application)
-      .where(and(eq(application.id, parsedId.data), eq(application.userId, userId)));
-    if (!owned) return APPLICATION_NOT_FOUND;
+    if (!(await ownsApplication(userId, parsedId.data))) return APPLICATION_NOT_FOUND;
 
-    await db.insert(interview).values({ ...parsed.data, applicationId: owned.id });
+    await db.insert(interview).values({ ...parsed.data, applicationId: parsedId.data });
 
-    revalidateApplicationViews(owned.id);
+    revalidateApplicationViews(parsedId.data);
     return { ok: true };
   } catch (error) {
     console.error("createInterview failed", error);

@@ -8,9 +8,8 @@ import { completeNextAction } from "@/actions/applications";
 /** Clears an application's next action (date + note). */
 export function MarkDoneButton({
   applicationId,
-  label = "Mark done",
   ...props
-}: ButtonProps & { applicationId: string; label?: string }) {
+}: ButtonProps & { applicationId: string }) {
   const [saving, setSaving] = useState(false);
 
   async function markDone() {
@@ -26,7 +25,7 @@ export function MarkDoneButton({
 
   return (
     <Button size="xs" {...props} onClick={markDone} loading={saving}>
-      {label}
+      Mark done
     </Button>
   );
 }

@@ -1,3 +1,4 @@
+import type { Application, StatusEvent } from "@/db/schema";
 import {
   APPLICATION_SOURCES,
   type ApplicationSource,
@@ -7,14 +8,9 @@ import {
 // Dashboard stats (docs/architecture.md → Stats definitions). Pure functions
 // over the user's rows: the page queries, these compute. Unit tested.
 
-export type StatsApplication = {
-  id: string;
-  status: ApplicationStatus;
-  source: ApplicationSource;
-  appliedAt: Date | null;
-};
+export type StatsApplication = Pick<Application, "id" | "status" | "source" | "appliedAt">;
 
-export type StatsEvent = { applicationId: string; toStatus: ApplicationStatus };
+export type StatsEvent = Pick<StatusEvent, "applicationId" | "toStatus">;
 
 export type SourceStats = {
   source: ApplicationSource;

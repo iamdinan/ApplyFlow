@@ -18,22 +18,17 @@ import { DateTimePicker } from "@mantine/dates";
 import { schemaResolver, useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { createInterview, deleteInterview, updateInterview } from "@/actions/interviews";
+import { ConfirmDeleteButton } from "@/components/ui/confirm-delete-button";
+import { LocalDate } from "@/components/ui/local-date";
+import type { Interview } from "@/db/schema";
 import {
-  INTERVIEW_TYPES,
   INTERVIEW_TYPE_LABELS,
+  INTERVIEW_TYPE_OPTIONS,
   type InterviewType,
 } from "@/lib/constants";
 import { interviewSchema } from "@/lib/validation";
-import { ConfirmDeleteButton } from "./confirm-delete-button";
-import { LocalDate } from "./local-date";
 
-export type InterviewItem = {
-  id: string;
-  round: number;
-  type: InterviewType;
-  scheduledAt: Date | null;
-  notes: string | null;
-};
+type InterviewItem = Pick<Interview, "id" | "round" | "type" | "scheduledAt" | "notes">;
 
 type FormValues = {
   round: number | string;
@@ -41,11 +36,6 @@ type FormValues = {
   scheduledAt: string | null; // "YYYY-MM-DD HH:mm:ss" in the user's time zone
   notes: string;
 };
-
-const typeOptions = INTERVIEW_TYPES.map((value) => ({
-  value,
-  label: INTERVIEW_TYPE_LABELS[value],
-}));
 
 // null = closed, "new" = adding, otherwise the interview being edited.
 type Editing = null | "new" | InterviewItem;
@@ -193,7 +183,7 @@ function InterviewForm({
           />
           <Select
             label="Type"
-            data={typeOptions}
+            data={INTERVIEW_TYPE_OPTIONS}
             allowDeselect={false}
             key={form.key("type")}
             {...form.getInputProps("type")}

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Avatar, Card, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
-import { PageHeader } from "@/components/layout/page-header";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   AppearanceControl,
   DeleteAccountButton,

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { application } from "@/db/schema";
@@ -28,6 +28,15 @@ export function revalidateApplicationViews(id?: string) {
     revalidatePath(`/applications/${id}`);
     revalidatePath(`/applications/${id}/edit`);
   }
+}
+
+/** True when the application exists and belongs to the user (hard rule 3). */
+export async function ownsApplication(userId: string, applicationId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: application.id })
+    .from(application)
+    .where(and(eq(application.id, applicationId), eq(application.userId, userId)));
+  return row !== undefined;
 }
 
 /** Subquery of the user's application ids, for scoping child rows (hard rule 3). */

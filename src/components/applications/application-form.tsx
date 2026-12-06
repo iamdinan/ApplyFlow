@@ -19,28 +19,28 @@ import { schemaResolver, useForm } from "@mantine/form";
 import { useMounted } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { createApplication, updateApplication } from "@/actions/applications";
+import type { Application } from "@/db/schema";
 import {
-  APPLICATION_SOURCES,
-  APPLICATION_STATUSES,
-  SOURCE_LABELS,
-  STATUS_LABELS,
+  SOURCE_OPTIONS,
+  STATUS_OPTIONS,
   type ApplicationSource,
   type ApplicationStatus,
 } from "@/lib/constants";
 import { applicationSchema } from "@/lib/validation";
 
-export type ApplicationFormInitial = {
-  company: string;
-  role: string;
-  status: ApplicationStatus;
-  source: ApplicationSource;
-  jobUrl: string | null;
-  appliedAt: Date | null;
-  resumeVersion: string | null;
-  nextActionAt: Date | null;
-  nextActionNote: string | null;
-  notes: string | null;
-};
+type ApplicationFormInitial = Pick<
+  Application,
+  | "company"
+  | "role"
+  | "status"
+  | "source"
+  | "jobUrl"
+  | "appliedAt"
+  | "resumeVersion"
+  | "nextActionAt"
+  | "nextActionNote"
+  | "notes"
+>;
 
 type FormValues = {
   company: string;
@@ -55,36 +55,23 @@ type FormValues = {
   notes: string;
 };
 
-const statusOptions = APPLICATION_STATUSES.map((value) => ({
-  value,
-  label: STATUS_LABELS[value],
-}));
-const sourceOptions = APPLICATION_SOURCES.map((value) => ({
-  value,
-  label: SOURCE_LABELS[value],
-}));
-
 const toDateString = (d: Date | null) => (d ? dayjs(d).format("YYYY-MM-DD") : null);
 // dayjs parses "YYYY-MM-DD" as local midnight (unlike new Date()).
 const toLocalDate = (s: string | null) => (s ? dayjs(s).toDate() : null);
 
-export function ApplicationForm(props: {
+type ApplicationFormProps = {
   applicationId?: string;
   initial?: ApplicationFormInitial;
-}) {
+};
+
+export function ApplicationForm(props: ApplicationFormProps) {
   // Dates depend on the browser's time zone, so render only on the client.
   const mounted = useMounted();
   if (!mounted) return <FormSkeleton />;
   return <ApplicationFormInner {...props} />;
 }
 
-function ApplicationFormInner({
-  applicationId,
-  initial,
-}: {
-  applicationId?: string;
-  initial?: ApplicationFormInitial;
-}) {
+function ApplicationFormInner({ applicationId, initial }: ApplicationFormProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
@@ -147,14 +134,14 @@ function ApplicationFormInner({
             />
             <Select
               label="Status"
-              data={statusOptions}
+              data={STATUS_OPTIONS}
               allowDeselect={false}
               key={form.key("status")}
               {...form.getInputProps("status")}
             />
             <Select
               label="Source"
-              data={sourceOptions}
+              data={SOURCE_OPTIONS}
               allowDeselect={false}
               key={form.key("source")}
               {...form.getInputProps("source")}

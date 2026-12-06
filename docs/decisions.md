@@ -101,3 +101,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** The UI used the placeholder name "Job Tracker" and the page title "Job Application Tracker".
 - **Decision:** Name the app ApplyFlow. The logo, page title, sign-in heading, landing copy and aria-labels use it, and so does the npm package name (`applyflow`).
 - **Consequences:** The repository folder keeps its old name. The app name on the Google OAuth consent screen is set in Google Cloud Console, not in code, so it has to be changed there.
+
+## 017 — A vertical list view next to the kanban board
+*2026-12-07*
+- **Context:** The board has seven fixed-width columns (about 1,950px), so on most screens, and on every phone, users scroll sideways to follow their applications.
+- **Decision:** Keep the kanban and add a List view on `/board`, switched with a Board / List control. The list stacks one collapsible section per status vertically, in board order, with counts; `REJECTED` and `GHOSTED` start collapsed. Status changes there use a status select on each card, which goes through `changeStatus()` like a drag on the board. With no saved choice, the view defaults to List below Mantine's `md` breakpoint and Board at `md` and up. A user's choice is saved per device in `localStorage`, not in the database, since the right view depends on the screen. This is a new milestone (M8) before Tests & deploy, which becomes M9.
+- **Consequences:** No data model change and no new dependencies. Until the client reads the screen size and the saved choice, the page can't know which view to show, so it renders a loading state for the view area first to avoid a flash of the wrong view. The M9 E2E flow still drags a card on the board view.
