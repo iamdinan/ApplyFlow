@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import {
+  daysSince,
+  daysSinceLabel,
+  groupByStatus,
+  moveCard,
+  restoreCard,
+  type BoardCard,
+} from "@/lib/board";
+import { APPLICATION_STATUSES } from "@/lib/constants";
+
+function card(id: string, overrides: Partial<BoardCard> = {}): BoardCard {
+  return {
+    id,
+    company: `Company ${id}`,
+    role: "Engineer",
+    status: "WISHLIST",
+    source: "OTHER",
+    appliedAt: null,
+    nextActionAt: null,
+    nextActionNote: null,
+    updatedAt: new Date("2026-12-01T10:00:00Z"),
+    ...overrides,
+  };
+}
+
+describe("groupByStatus", () => {
+  it("has every status column in board order, empty ones included", () => {
+    const columns = groupByStatus([]);
+    expect(Object.keys(columns)).toEqual([...APPLICATION_STATUSES]);
+    for (const status of APPLICATION_STATUSES) expect(columns[status]).toEqual([]);
+  });
+
+  it("sorts each column by updatedAt, newest first", () => {
+    const columns = groupByStatus([
+      card("old", { status: "APPLIED", updatedAt: new Date("2026-12-01T00:00:00Z") }),
+      card("new", { status: "APPLIED", updatedAt: new Date("2026-12-05T00:00:00Z") }),
+      card("other", { status: "OFFER" }),
+    ]);
+    expect(columns.APPLIED.map((c) => c.id)).toEqual(["new", "old"]);
+    expect(columns.OFFER.map((c) => c.id)).toEqual(["other"]);
+  });
+});
+
+describe("moveCard / restoreCard", () => {
+  const now = new Date("2026-12-06T12:00:00Z");
+  const cards = [
+    card("a", { status: "APPLIED", updatedAt: new Date("2026-12-04T00:00:00Z") }),
+    card("b", { status: "INTERVIEWING", updatedAt: new Date("2026-12-05T00:00:00Z") }),
+  ];
+
+  it("moves a card to the top of the target column without mutating input", () => {
+    const moved = moveCard(cards, "a", "INTERVIEWING", now);
+    expect(groupByStatus(moved).INTERVIEWING.map((c) => c.id)).toEqual(["a", "b"]);
+    expect(groupByStatus(moved).APPLIED).toEqual([]);
+    expect(cards[0].status).toBe("APPLIED");
+  });
+
+  it("returns the same array for a same-column drop or unknown id", () => {
+    expect(moveCard(cards, "a", "APPLIED", now)).toBe(cards);
+    expect(moveCard(cards, "missing", "OFFER", now)).toBe(cards);
+  });
+
+  it("restores status and position from a snapshot", () => {
+    const moved = moveCard(cards, "a", "REJECTED", now);
+    const restored = restoreCard(moved, cards[0]);
+    expect(restored).toEqual(cards);
+  });
+});
+
+describe("daysSince", () => {
+  it("counts calendar days in local time", () => {
+    const now = new Date(2026, 11, 6, 9, 0);
+    expect(daysSince(new Date(2026, 11, 6, 23, 0), now)).toBe(0);
+    expect(daysSince(new Date(2026, 11, 5, 23, 59), now)).toBe(1);
+    expect(daysSince(new Date(2026, 10, 6, 12, 0), now)).toBe(30);
+  });
+
+  it("never goes negative", () => {
+    expect(daysSince(new Date(2026, 11, 8), new Date(2026, 11, 6))).toBe(0);
+  });
+
+  it("labels the count", () => {
+    expect(daysSinceLabel(0)).toBe("Applied today");
+    expect(daysSinceLabel(1)).toBe("Applied 1 day ago");
+    expect(daysSinceLabel(12)).toBe("Applied 12 days ago");
+  });
+});

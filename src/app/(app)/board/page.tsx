@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { LinkButton } from "@/components/layout/link-button";
 import { desc, eq } from "drizzle-orm";
-import { Card, Stack, Text, Title } from "@mantine/core";
-import { ApplicationsTable } from "@/components/applications/applications-table";
+import { Card, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { Board } from "@/components/board/board";
 import { PageHeader } from "@/components/layout/page-header";
-import { PageSkeleton } from "@/components/layout/page-skeleton";
 import { db } from "@/db";
 import { application } from "@/db/schema";
 import { requireUser } from "@/lib/session";
@@ -13,22 +12,22 @@ export default function BoardPage() {
   return (
     <>
       <PageHeader
-        title="Applications"
-        description="Every application, most recently updated first."
+        title="Board"
+        description="Drag a card to another column to change its status."
         actions={
           <LinkButton href="/applications/new">
             Add application
           </LinkButton>
         }
       />
-      <Suspense fallback={<PageSkeleton />}>
-        <ApplicationsList />
+      <Suspense fallback={<BoardSkeleton />}>
+        <BoardContent />
       </Suspense>
     </>
   );
 }
 
-async function ApplicationsList() {
+async function BoardContent() {
   const user = await requireUser();
   const rows = await db
     .select({
@@ -40,13 +39,14 @@ async function ApplicationsList() {
       appliedAt: application.appliedAt,
       nextActionAt: application.nextActionAt,
       nextActionNote: application.nextActionNote,
+      updatedAt: application.updatedAt,
     })
     .from(application)
     .where(eq(application.userId, user.id))
     .orderBy(desc(application.updatedAt));
 
   if (rows.length === 0) return <EmptyState />;
-  return <ApplicationsTable rows={rows} />;
+  return <Board cards={rows} />;
 }
 
 function EmptyState() {
@@ -63,5 +63,19 @@ function EmptyState() {
         </LinkButton>
       </Stack>
     </Card>
+  );
+}
+
+function BoardSkeleton() {
+  return (
+    <Group align="flex-start" gap="md" wrap="nowrap" style={{ overflow: "hidden" }}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Stack key={i} gap="xs" w={272} style={{ flexShrink: 0 }}>
+          <Skeleton height={20} width="50%" />
+          <Skeleton height={88} />
+          <Skeleton height={88} />
+        </Stack>
+      ))}
+    </Group>
   );
 }
