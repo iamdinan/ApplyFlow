@@ -92,11 +92,11 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 **Current milestone: M1**
 
 ### M1 — Setup
-- [ ] Next.js + TypeScript (strict), ESLint, path aliases
-- [ ] Mantine installed; MantineProvider + ColorSchemeScript in root layout; notifications provider
-- [ ] Drizzle + Neon (`neon-serverless` driver), `drizzle.config.ts`
-- [ ] `.env.example`; npm scripts from `AGENTS.md`
-- [ ] Vitest and Playwright configured with one passing smoke test
+- [x] Next.js + TypeScript (strict), ESLint, path aliases
+- [x] Mantine installed; MantineProvider + ColorSchemeScript in root layout; notifications provider
+- [x] Drizzle + Neon (`neon-serverless` driver), `drizzle.config.ts`
+- [x] `.env.example`; npm scripts from `AGENTS.md`
+- [x] Vitest and Playwright configured with one passing smoke test
 
 ### M2 — Auth
 - [ ] Better Auth server + client config with Google provider and Drizzle adapter; `deactivatedAt` as a user `additionalField`
