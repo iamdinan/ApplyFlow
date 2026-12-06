@@ -71,7 +71,7 @@ interview_type:     PHONE_SCREEN | TECHNICAL | BEHAVIORAL | HR | ONSITE | OTHER
 ```
 
 ### Conventions
-IDs: `text`, `crypto.randomUUID()` (matches Better Auth's text IDs). Timestamps: `timestamptz`, UTC.
+IDs: `text`, `crypto.randomUUID()` (Better Auth is configured with the same generator). Timestamps: `timestamptz`, UTC. Exception: Better Auth tables use generated `timestamp` columns holding UTC (decision 012).
 
 ### `application`
 | Column | Type | Null | Default | Notes |
