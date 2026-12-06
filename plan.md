@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M3** (code done; awaiting in-app check)
+**Current milestone: M4**
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
