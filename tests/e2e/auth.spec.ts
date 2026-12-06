@@ -8,7 +8,7 @@ test("auth API is mounted", async ({ request }) => {
 test("landing page offers Google sign-in", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("button", { name: "Sign in with Google" }),
+    page.getByRole("button", { name: "Sign in with Google" }).first(),
   ).toBeVisible();
 });
 
