@@ -22,7 +22,12 @@ import {
 import { Badge, Box, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { changeStatus } from "@/actions/applications";
-import { groupByStatus, type BoardCard } from "@/lib/board";
+import {
+  applyOverrides,
+  groupByStatus,
+  type BoardCard,
+  type CardOverride,
+} from "@/lib/board";
 import {
   APPLICATION_STATUSES,
   STATUS_COLORS,
@@ -61,10 +66,22 @@ const coordinateGetter: KeyboardCoordinateGetter = (event, { context, currentCoo
   };
 };
 
-export function Board({ cards }: { cards: BoardCard[] }) {
+type Move = CardOverride & { pending: boolean };
+
+export function Board({ cards: serverCards }: { cards: BoardCard[] }) {
+  // Optimistic moves on top of the server's cards. A move stays until fresh
+  // server data arrives after it is confirmed; a failed move is dropped,
+  // which puts the card back.
+  const [moves, setMoves] = useState<ReadonlyMap<string, Move>>(new Map());
+  const [prevServerCards, setPrevServerCards] = useState(serverCards);
+  if (serverCards !== prevServerCards) {
+    setPrevServerCards(serverCards);
+    setMoves((current) => new Map([...current].filter(([, move]) => move.pending)));
+  }
+
+  const cards = applyOverrides(serverCards, moves);
   const columns = groupByStatus(cards);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   // A drop can end with a click on the card underneath; don't navigate then.
   const suppressClick = useRef(false);
 
@@ -110,14 +127,22 @@ export function Board({ cards }: { cards: BoardCard[] }) {
     const to = event.over?.id;
     if (!card || !isStatus(to) || to === card.status) return;
 
-    setPendingIds((ids) => new Set(ids).add(card.id));
+    const updateMove = (fn: (next: Map<string, Move>) => void) =>
+      setMoves((current) => {
+        const next = new Map(current);
+        fn(next);
+        return next;
+      });
+
+    updateMove((next) => next.set(card.id, { status: to, updatedAt: new Date(), pending: true }));
     const result = await changeStatus({ applicationId: card.id, status: to });
-    setPendingIds((ids) => {
-      const next = new Set(ids);
-      next.delete(card.id);
-      return next;
-    });
-    if (!result.ok) {
+    if (result.ok) {
+      updateMove((next) => {
+        const move = next.get(card.id);
+        if (move) next.set(card.id, { ...move, pending: false });
+      });
+    } else {
+      updateMove((next) => next.delete(card.id));
       notifications.show({
         color: "red",
         title: "Couldn't move card",
@@ -148,7 +173,7 @@ export function Board({ cards }: { cards: BoardCard[] }) {
                 <DraggableCard
                   key={card.id}
                   card={card}
-                  disabled={pendingIds.has(card.id)}
+                  disabled={moves.get(card.id)?.pending ?? false}
                   onClick={handleCardClick}
                 />
               ))}

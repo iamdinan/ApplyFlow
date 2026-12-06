@@ -4,7 +4,7 @@ import {
   daysSinceLabel,
   groupByStatus,
   moveCard,
-  restoreCard,
+  applyOverrides,
   type BoardCard,
 } from "@/lib/board";
 import { APPLICATION_STATUSES } from "@/lib/constants";
@@ -42,7 +42,7 @@ describe("groupByStatus", () => {
   });
 });
 
-describe("moveCard / restoreCard", () => {
+describe("moveCard / applyOverrides", () => {
   const now = new Date("2026-12-06T12:00:00Z");
   const cards = [
     card("a", { status: "APPLIED", updatedAt: new Date("2026-12-04T00:00:00Z") }),
@@ -61,10 +61,11 @@ describe("moveCard / restoreCard", () => {
     expect(moveCard(cards, "missing", "OFFER", now)).toBe(cards);
   });
 
-  it("restores status and position from a snapshot", () => {
-    const moved = moveCard(cards, "a", "REJECTED", now);
-    const restored = restoreCard(moved, cards[0]);
-    expect(restored).toEqual(cards);
+  it("applies optimistic overrides; no overrides means server state", () => {
+    expect(applyOverrides(cards, new Map())).toBe(cards);
+    const shown = applyOverrides(cards, new Map([["a", { status: "OFFER", updatedAt: now }]]));
+    expect(groupByStatus(shown).OFFER.map((c) => c.id)).toEqual(["a"]);
+    expect(groupByStatus(shown).APPLIED).toEqual([]);
   });
 });
 

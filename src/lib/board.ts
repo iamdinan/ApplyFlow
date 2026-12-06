@@ -48,13 +48,20 @@ export function moveCard(
   return cards.map((c) => (c.id === id ? { ...c, status, updatedAt: now } : c));
 }
 
-/** Rollback: put a card's status and updatedAt back to an earlier snapshot. */
-export function restoreCard(cards: BoardCard[], snapshot: BoardCard): BoardCard[] {
-  return cards.map((c) =>
-    c.id === snapshot.id
-      ? { ...c, status: snapshot.status, updatedAt: snapshot.updatedAt }
-      : c,
-  );
+/** A move shown before the server confirms it. */
+export type CardOverride = { status: ApplicationStatus; updatedAt: Date };
+
+/**
+ * Server cards with optimistic moves applied on top. Rolling back a failed
+ * move is just dropping its override.
+ */
+export function applyOverrides(
+  cards: BoardCard[],
+  overrides: ReadonlyMap<string, CardOverride>,
+): BoardCard[] {
+  let result = cards;
+  for (const [id, o] of overrides) result = moveCard(result, id, o.status, o.updatedAt);
+  return result;
 }
 
 /** Whole calendar days from `from` to `now`, in local time. */
