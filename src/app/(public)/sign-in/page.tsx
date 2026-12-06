@@ -6,7 +6,7 @@ import { getSession } from "@/lib/session";
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <Center mih="100vh" p="md">
+    <Center mih="100vh" p="md" bg="var(--app-bg-subtle)">
       <Paper withBorder shadow="sm" p="xl" w="100%" maw={400}>
         <Stack>
           <div>

@@ -1,0 +1,13 @@
+/* App-level CSS variables on top of the Mantine theme. */
+:root[data-mantine-color-scheme="light"] {
+  --app-bg-subtle: var(--mantine-color-gray-0);
+}
+
+:root[data-mantine-color-scheme="dark"] {
+  --app-bg-subtle: var(--mantine-color-dark-8);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
