@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Avatar, Menu, Text, UnstyledButton } from "@mantine/core";
 import { useSignOut } from "@/components/auth/use-sign-out";
 
@@ -33,9 +32,6 @@ export function UserMenu({
             {email}
           </Text>
         </Menu.Label>
-        <Menu.Item component={Link} href="/settings">
-          Settings
-        </Menu.Item>
         <Menu.Divider />
         <Menu.Item color="red" onClick={signOut}>
           Sign out
