@@ -16,7 +16,7 @@ for (const path of [
   "/dashboard",
   "/board",
   "/applications/new",
-  `/applications/${crypto.randomUUID()}/edit`,
+  "/applications/00000000-0000-4000-8000-000000000000/edit",
 ]) {
   test(`${path} redirects to sign-in when signed out`, async ({ page }) => {
     await page.goto(path);
