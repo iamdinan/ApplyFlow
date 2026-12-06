@@ -1,11 +1,9 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { application, statusEvent } from "@/db/schema";
 import { firstIssue, type ActionResult } from "@/lib/action-result";
-import { getSession } from "@/lib/session";
 import {
   changeStatus as changeStatusInStore,
   statusStore,
@@ -16,25 +14,13 @@ import {
   changeStatusSchema,
   idSchema,
 } from "@/lib/validation";
-
-const SIGNED_OUT = { ok: false, error: "You're signed out. Sign in and try again." } as const;
-const NOT_FOUND = { ok: false, error: "Application not found." } as const;
-const FAILED = { ok: false, error: "Something went wrong. Please try again." } as const;
-
-async function currentUserId(): Promise<string | null> {
-  const session = await getSession();
-  if (!session || session.user.deactivatedAt) return null;
-  return session.user.id;
-}
-
-function revalidateApplicationViews(id?: string) {
-  revalidatePath("/board");
-  revalidatePath("/dashboard");
-  if (id) {
-    revalidatePath(`/applications/${id}`);
-    revalidatePath(`/applications/${id}/edit`);
-  }
-}
+import {
+  APPLICATION_NOT_FOUND as NOT_FOUND,
+  FAILED,
+  SIGNED_OUT,
+  currentUserId,
+  revalidateApplicationViews,
+} from "./shared";
 
 export async function createApplication(
   input: unknown,
@@ -135,6 +121,29 @@ export async function changeStatus(input: unknown): Promise<ActionResult> {
     return { ok: true };
   } catch (error) {
     console.error("changeStatus failed", error);
+    return FAILED;
+  }
+}
+
+export async function completeNextAction(id: unknown): Promise<ActionResult> {
+  const userId = await currentUserId();
+  if (!userId) return SIGNED_OUT;
+
+  const parsedId = idSchema.safeParse(id);
+  if (!parsedId.success) return NOT_FOUND;
+
+  try {
+    const updated = await db
+      .update(application)
+      .set({ nextActionAt: null, nextActionNote: null })
+      .where(and(eq(application.id, parsedId.data), eq(application.userId, userId)))
+      .returning({ id: application.id });
+    if (updated.length === 0) return NOT_FOUND;
+
+    revalidateApplicationViews(parsedId.data);
+    return { ok: true };
+  } catch (error) {
+    console.error("completeNextAction failed", error);
     return FAILED;
   }
 }

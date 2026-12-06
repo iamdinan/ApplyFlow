@@ -43,7 +43,7 @@ export function ApplicationsTable({ rows }: { rows: ApplicationRow[] }) {
                 <Table.Td>
                   <Anchor
                     component={Link}
-                    href={`/applications/${row.id}/edit`}
+                    href={`/applications/${row.id}`}
                     fw={600}
                     c="bright"
                   >

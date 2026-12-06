@@ -125,7 +125,7 @@ function ApplicationFormInner({
       color: "green",
       message: applicationId ? "Application updated" : "Application added",
     });
-    router.push("/board");
+    router.push(applicationId ? `/applications/${applicationId}` : "/board");
   }
 
   return (
