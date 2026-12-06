@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { Container, Group, Stack, Text, Title } from "@mantine/core";
+import { Button, Container, Group, Stack, Text, Title } from "@mantine/core";
 import { ColorSchemeToggle } from "@/components/layout/color-scheme-toggle";
 import { LinkButton } from "@/components/layout/link-button";
 import { Logo, LogoMark } from "@/components/layout/logo";
@@ -52,9 +52,11 @@ export default function LandingPage() {
                 <LinkButton href="/sign-in" size="md" rightSection={<ArrowIcon />}>
                   Get started
                 </LinkButton>
-                <LinkButton href="#features" size="md" variant="default">
+                {/* A plain anchor: next/link fails to re-scroll when the URL
+                    already ends in #features. */}
+                <Button component="a" href="#features" size="md" variant="default">
                   See what&apos;s inside
-                </LinkButton>
+                </Button>
               </Group>
             </Stack>
             <AppWindow />
@@ -233,7 +235,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
       <Text fw={600} size="lg" mt="md">
         {title}
       </Text>
-      <Text size="sm" c="dimmed" mt={6}>
+      <Text size="sm" c="dimmed" mt={6} maw={300}>
         {children}
       </Text>
     </li>

@@ -695,16 +695,22 @@
 
 .step {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 @media (min-width: 48em) {
-  /* Dashed connector from one number to the next. */
+  /* Dashed connector between neighbouring numbers. Each starts 35px from
+     its own circle's centre and stops 35px before the next one's, across
+     the 32px grid gap. */
   .step:not(:last-child)::after {
     content: "";
     position: absolute;
     top: 22px;
-    left: 60px;
-    right: -16px;
+    left: calc(50% + 35px);
+    right: calc(-50% + 3px);
     border-top: 1.5px dashed light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
   }
 }

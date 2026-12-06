@@ -19,3 +19,14 @@ test("Get started leads to the sign-in page", async ({ page }) => {
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
 });
+
+test("See what's inside scrolls to features, also when clicked again", async ({ page }) => {
+  await page.goto("/");
+  const features = page.getByRole("heading", { name: "Built for every step of the search" });
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(features).not.toBeInViewport();
+    await page.getByRole("link", { name: "See what's inside" }).click();
+    await expect(features).toBeInViewport();
+  }
+});
