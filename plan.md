@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M4**
+**Current milestone: M5**
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -112,9 +112,9 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Create, list, edit, delete application (interim list on `/board` until M5)
 
 ### M4 — Detail page
-- [ ] Header with status select, next action block, timeline
-- [ ] Interviews CRUD
-- [ ] Contacts CRUD
+- [x] Header with status select, next action block, timeline
+- [x] Interviews CRUD
+- [x] Contacts CRUD
 
 ### M5 — Board
 - [ ] Columns + cards
