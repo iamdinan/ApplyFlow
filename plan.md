@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M6**
+**Current milestone: M7**
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -122,9 +122,9 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Optimistic status change with rollback
 
 ### M6 — Dashboard
-- [ ] Today view (overdue / today / next 7 days, mark done)
-- [ ] Stats queries in `lib/stats.ts` with unit tests
-- [ ] Stat cards + charts (`@mantine/charts`)
+- [x] Today view (overdue / today / next 7 days, mark done)
+- [x] Stats queries in `lib/stats.ts` with unit tests
+- [x] Stat cards + charts (`@mantine/charts`)
 
 ### M7 — Polish
 - [ ] Empty and loading states everywhere
