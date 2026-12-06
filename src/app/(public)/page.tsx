@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { Box, Card, Container, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Container, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { ColorSchemeToggle } from "@/components/layout/color-scheme-toggle";
 import { LinkButton } from "@/components/layout/link-button";
@@ -11,15 +11,15 @@ import classes from "./landing.module.css";
 export default function LandingPage() {
   return (
     <div className={classes.page}>
-      <header className={classes.header}>
+      <header>
         <Container size="lg" className={classes.headerInner}>
           <Link href="/" className={classes.plainLink} aria-label="Job Tracker home">
-            <Logo size={30} textSize="md" />
+            <Logo size={28} textSize="md" />
           </Link>
           <Group gap="sm">
             <ColorSchemeToggle />
-            <Suspense fallback={<LinkButton href="/sign-in" variant="default">Sign in</LinkButton>}>
-              <HeaderAction />
+            <Suspense fallback={null}>
+              <DashboardLink />
             </Suspense>
           </Group>
         </Container>
@@ -28,20 +28,17 @@ export default function LandingPage() {
       <main>
         <section className={classes.hero}>
           <Container size="lg">
-            <Stack align="center" gap="lg" ta="center">
-              <span className={classes.eyebrow}>
-                For job and internship applications
-              </span>
+            <Stack align="center" gap="md" ta="center">
               <Title order={1} className={classes.headline}>
                 Know where every application stands, and{" "}
                 <span className={classes.accent}>what to do next.</span>
               </Title>
-              <Text size="lg" c="dimmed" maw={600}>
-                A simple board for your job search. Track each application from wishlist
-                to offer, never miss a follow-up, and see which sources actually reply.
+              <Text size="lg" c="dimmed" maw={560}>
+                A simple board for your job and internship applications. Track each one
+                from wishlist to offer and never miss a follow-up.
               </Text>
-              <Stack gap={8} align="center">
-                <GoogleSignInButton withLogo variant="default" size="md" className={classes.googleButton} px="xl" />
+              <Stack gap={8} align="center" mt="sm">
+                <GoogleSignInButton withLogo variant="default" size="md" className={classes.googleButton} />
                 <Text size="xs" c="dimmed">
                   Your applications are private to your account.
                 </Text>
@@ -52,84 +49,58 @@ export default function LandingPage() {
           </Container>
         </section>
 
-        <section className={classes.features} aria-labelledby="features-title">
-          <Container size="lg">
-            <Stack gap={6} align="center" ta="center" mb={40}>
-              <Title order={2} id="features-title">
-                Everything your job search needs, nothing it doesn&apos;t
-              </Title>
-              <Text c="dimmed" maw={560}>
-                Three views that cover the whole process, from the first application to the
-                last interview.
-              </Text>
-            </Stack>
-            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="lg">
+        <section className={classes.features} aria-label="Features">
+          <Container size={820}>
+            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing={40} verticalSpacing={32}>
               <Feature icon={<BoardIcon />} title="Board">
-                Drag applications between Wishlist, Applied, Interviewing, Offer and more.
-                Every move is logged on the timeline.
+                Drag applications between statuses. Every move is logged on the timeline.
               </Feature>
               <Feature icon={<CalendarIcon />} title="Today">
-                Next actions grouped into overdue, today and the next 7 days, each one
-                done with a click.
+                Next actions grouped into overdue, today and the coming week.
               </Feature>
               <Feature icon={<ChartIcon />} title="Stats">
-                Response and interview rates, applications per week, and which sources
-                bring replies.
+                Response and interview rates, and which sources bring replies.
               </Feature>
             </SimpleGrid>
-
-            <Box className={classes.cta} mt={72}>
-              <Title order={2} c="white">
-                Ready to get organised?
-              </Title>
-              <Text mt="xs" mb="lg" opacity={0.85}>
-                Sign in with Google and add your first application in under a minute.
-              </Text>
-              <GoogleSignInButton withLogo variant="white" color="dark" size="md" className={classes.googleButton} px="xl" />
-            </Box>
           </Container>
         </section>
       </main>
 
       <footer className={classes.footer}>
         <Container size="lg">
-          <Group justify="space-between" gap="sm">
-            <Logo size={22} textSize="sm" />
-            <Text size="xs" c="dimmed">
-              A personal tracker for job and internship applications.
-            </Text>
-          </Group>
+          <Text size="xs" c="dimmed">
+            Job Tracker · A personal tracker for job and internship applications.
+          </Text>
         </Container>
       </footer>
     </div>
   );
 }
 
-async function HeaderAction() {
+/** Signed-in visitors get a way back into the app; others sign in from the hero. */
+async function DashboardLink() {
   const session = await getSession();
-  if (session && !session.user.deactivatedAt) {
-    return <LinkButton href="/dashboard">Open dashboard</LinkButton>;
-  }
+  if (!session || session.user.deactivatedAt) return null;
   return (
-    <LinkButton href="/sign-in" variant="default">
-      Sign in
+    <LinkButton href="/dashboard" variant="default">
+      Open dashboard
     </LinkButton>
   );
 }
 
 function Feature({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <Card className={classes.featureCard}>
-      <div className={classes.featureIcon} aria-hidden="true">
-        {icon}
-      </div>
-      <Title order={3} fz="lg" mt="md">
-        {title}
-      </Title>
-      <Text size="sm" c="dimmed" mt={6}>
+    <div>
+      <Group gap={10} wrap="nowrap">
+        <span className={classes.featureIcon} aria-hidden="true">
+          {icon}
+        </span>
+        <Text fw={600}>{title}</Text>
+      </Group>
+      <Text size="sm" c="dimmed" mt={8}>
         {children}
       </Text>
-    </Card>
+    </div>
   );
 }
 
@@ -138,63 +109,47 @@ const MOCK_COLUMNS = [
     label: "Applied",
     color: "var(--mantine-color-blue-6)",
     cards: [
-      { role: "Frontend Engineer", source: "LinkedIn", meta: "Applied 3 days ago" },
-      { role: "Data Analyst", source: "Careers page", meta: "Applied 6 days ago" },
+      { role: "Frontend Engineer", source: "LinkedIn", meta: "3 days ago" },
+      { role: "Data Analyst", source: "Careers page", meta: "6 days ago" },
     ],
-  },
-  {
-    label: "Assessment",
-    color: "var(--mantine-color-cyan-6)",
-    cards: [{ role: "Software Intern", source: "Campus", meta: "Next: tomorrow" }],
   },
   {
     label: "Interviewing",
     color: "var(--mantine-color-brand-6)",
     cards: [
-      { role: "Product Designer", source: "Referral", meta: "Next: Fri · overdue", overdue: true, lifted: true },
-      { role: "Backend Engineer", source: "LinkedIn", meta: "Round 2 booked" },
+      { role: "Product Designer", source: "Referral", meta: "Next: Fri", lifted: true },
+      { role: "Backend Engineer", source: "LinkedIn", meta: "Round 2" },
     ],
   },
   {
     label: "Offer",
     color: "var(--mantine-color-green-6)",
-    cards: [{ role: "Mobile Developer", source: "Referral", meta: "Reply by Monday" }],
+    cards: [{ role: "Mobile Developer", source: "Referral", meta: "Reply by Mon" }],
   },
 ];
 
 /** Decorative only: what the board looks like. */
 function BoardMock() {
   return (
-    <div className={classes.window} aria-hidden="true">
-      <div className={classes.windowBar}>
-        <span className={classes.windowDot} />
-        <span className={classes.windowDot} />
-        <span className={classes.windowDot} />
-      </div>
-      <div className={classes.board}>
-        {MOCK_COLUMNS.map((column) => (
-          <div key={column.label} className={classes.column}>
-            <div className={classes.columnHead}>
-              <span>
-                <span className={classes.columnDot} style={{ backgroundColor: column.color }} />
-                {column.label}
-              </span>
-              <span className={classes.count}>{column.cards.length}</span>
-            </div>
-            {column.cards.map((card) => (
-              <div key={card.role} className={classes.card} data-lifted={("lifted" in card && card.lifted) || undefined}>
-                <div className={classes.cardRole}>{card.role}</div>
-                <div className={classes.cardMeta}>
-                  <span className={classes.tag}>{card.source}</span>
-                  <span className={"overdue" in card && card.overdue ? classes.overdue : undefined}>
-                    {card.meta}
-                  </span>
-                </div>
-              </div>
-            ))}
+    <div className={classes.mock} aria-hidden="true">
+      {MOCK_COLUMNS.map((column) => (
+        <div key={column.label} className={classes.column}>
+          <div className={classes.columnHead}>
+            <span className={classes.columnDot} style={{ backgroundColor: column.color }} />
+            {column.label}
+            <span className={classes.count}>{column.cards.length}</span>
           </div>
-        ))}
-      </div>
+          {column.cards.map((card) => (
+            <div key={card.role} className={classes.card} data-lifted={("lifted" in card && card.lifted) || undefined}>
+              <div className={classes.cardRole}>{card.role}</div>
+              <div className={classes.cardMeta}>
+                <span>{card.source}</span>
+                <span>{card.meta}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
