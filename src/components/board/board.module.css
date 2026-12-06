@@ -41,6 +41,9 @@
   text-decoration: none;
   border-radius: var(--mantine-radius-md);
   touch-action: manipulation;
+  /* Long press starts a touch drag; don't open the link menu or select text. */
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
 .cardLink:focus-visible {

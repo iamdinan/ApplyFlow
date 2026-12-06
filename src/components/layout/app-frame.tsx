@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppShell, Burger, Group, NavLink, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
+import { ColorSchemeToggle } from "./color-scheme-toggle";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -37,9 +38,14 @@ export function AppFrame({
               size="sm"
               aria-label="Toggle navigation"
             />
-            <Text fw={700}>Job Tracker</Text>
+            <Text component={Link} href="/dashboard" fw={700} c="bright" td="none">
+              Job Tracker
+            </Text>
           </Group>
-          {userMenu}
+          <Group gap="sm">
+            <ColorSchemeToggle />
+            {userMenu}
+          </Group>
         </Group>
       </AppShell.Header>
 
