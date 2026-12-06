@@ -32,6 +32,11 @@ export const auth = betterAuth({
       },
     },
   },
+  onAPIError: {
+    // OAuth failures (e.g. a deactivated user) land back on the sign-in page
+    // with ?error=<code>.
+    errorURL: "/sign-in",
+  },
   advanced: {
     database: { generateId: () => crypto.randomUUID() },
   },
