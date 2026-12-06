@@ -65,3 +65,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** Deleting an account should not destroy data; it should only make it disappear from the app.
 - **Decision:** `deleteAccount` sets `user.deactivated_at` (a Better Auth `additionalField`) and ends sessions. No rows are deleted. Related data is hidden implicitly because all queries are scoped to the session user.
 - **Consequences:** Data model change to `user` only. Deactivated users cannot sign in and there is no reactivation in this version. Individual application deletion is unchanged (hard delete, cascades). Data is retained indefinitely, which has privacy implications to revisit before sharing the app with others. Supersedes the "delete user (cascades)" behavior in the original spec.
+
+## 011 — Separate Neon branches per environment
+*2026-12-06*
+- **Context:** Local development and E2E tests write throwaway data and run migrations; doing that against the production database risks real data. Neon branches are cheap copy-on-write copies of a database.
+- **Decision:** One Neon project with branches `main` (production, Vercel), `dev` (child of `main`, local `npm run dev`) and `test` (child of `main`, Playwright E2E). Each environment points at its branch through `DATABASE_URL`. Schema changes ship as committed `drizzle-kit generate` migrations, applied to `dev` first and to `main` only on deploy; `drizzle-kit push` is never used against `main`. Per-PR preview branches (Neon's Vercel integration) are deferred.
+- **Consequences:** No code change beyond reading `DATABASE_URL`. `dev` and `test` can be reset from `main` at any time. E2E needs its own `DATABASE_URL` (set up in M8). Migration files in `drizzle/` are the only path for schema changes to production.

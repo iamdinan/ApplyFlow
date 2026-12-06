@@ -13,6 +13,23 @@ Browser ──► Next.js (Vercel)
 
 ---
 
+## Environments (Neon branches)
+One Neon project, one branch per environment. Each environment sets `DATABASE_URL` to its branch's **pooled** connection string. See decision 011.
+
+| Branch | Parent | Used by | Notes |
+|---|---|---|---|
+| `main` | — | Production (Vercel) | Real data. Schema changes only via committed migrations on deploy. |
+| `dev` | `main` | Local `npm run dev` (`.env`) | Can be reset from `main` at any time. |
+| `test` | `main` | Playwright E2E | Seeded test user/session; reset before E2E runs. Wired up in M8. |
+
+### Migration flow
+1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.
+2. `npx drizzle-kit migrate` against `dev`; verify locally.
+3. On deploy, apply the same committed migrations to `main`.
+4. Never run `drizzle-kit push` against `main`.
+
+---
+
 ## Authentication
 - Better Auth with `socialProviders.google` only. Drizzle adapter, `provider: "pg"`.
 - Better Auth owns `user`, `session`, `account` (holds the Google link) and `verification`. Generated with the Better Auth CLI into `db/schema/auth.ts`; the app doesn't modify these tables directly.
