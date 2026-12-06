@@ -21,6 +21,11 @@ export function WeeklyChart({ appliedAt }: { appliedAt: Date[] }) {
       </Text>
       {!mounted ? (
         <Skeleton height={200} />
+      ) : appliedAt.length === 0 ? (
+        <Text size="sm" c="dimmed">
+          No applied dates yet. Set an applied date (or move a card to Applied) to see
+          your weekly pace.
+        </Text>
       ) : (
         <BarChart
           h={200}

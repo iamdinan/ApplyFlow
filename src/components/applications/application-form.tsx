@@ -223,7 +223,7 @@ function ApplicationFormInner({
   );
 }
 
-function FormSkeleton() {
+export function FormSkeleton() {
   return (
     <Card>
       <Stack>
