@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import dayjs from "dayjs";
 import { Button, Card, Group, Text, Title } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
-import { LocalDate } from "./local-date";
+import { LocalDate } from "@/components/ui/local-date";
+import { isOverdue } from "@/lib/today";
 import { MarkDoneButton } from "./mark-done-button";
 
 export function NextActionCard({
@@ -19,7 +19,7 @@ export function NextActionCard({
   const mounted = useMounted();
   const editHref = `/applications/${applicationId}/edit`;
 
-  const overdue = mounted && at !== null && dayjs(at).isBefore(dayjs().startOf("day"));
+  const overdue = mounted && isOverdue(at);
 
   return (
     <Card>

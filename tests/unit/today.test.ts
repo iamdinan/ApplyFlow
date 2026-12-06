@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { groupNextActions, todayQueryUpperBound, type NextActionItem } from "@/lib/today";
+import {
+  groupNextActions,
+  isOverdue,
+  todayQueryUpperBound,
+  type NextActionItem,
+} from "@/lib/today";
 
 // Local times: the grouping is done in the runtime's time zone.
 const NOW = new Date(2026, 11, 6, 15, 30); // Sun 6 Dec 2026, 15:30 local
@@ -67,5 +72,17 @@ describe("todayQueryUpperBound", () => {
     // Local end of (today + 7 days) is at most 8 days after any instant.
     const bound = todayQueryUpperBound(NOW);
     expect(bound.getTime() - NOW.getTime()).toBeGreaterThanOrEqual(8 * 24 * 3600 * 1000);
+  });
+});
+
+describe("isOverdue", () => {
+  it("is true before today and false from the start of today", () => {
+    expect(isOverdue(new Date(2026, 11, 5, 23, 59), NOW)).toBe(true);
+    expect(isOverdue(new Date(2026, 11, 6, 0, 0), NOW)).toBe(false);
+    expect(isOverdue(new Date(2026, 11, 7), NOW)).toBe(false);
+  });
+
+  it("is false without a date", () => {
+    expect(isOverdue(null, NOW)).toBe(false);
   });
 });

@@ -15,12 +15,12 @@ import {
 } from "@mantine/core";
 import { ContactsSection } from "@/components/applications/contacts-section";
 import { InterviewsSection } from "@/components/applications/interviews-section";
-import { LocalDate } from "@/components/applications/local-date";
+import { LocalDate } from "@/components/ui/local-date";
 import { NextActionCard } from "@/components/applications/next-action-card";
 import { StatusSelect } from "@/components/applications/status-select";
 import { StatusTimeline } from "@/components/applications/status-timeline";
-import { LinkButton } from "@/components/layout/link-button";
-import { PageHeader } from "@/components/layout/page-header";
+import { LinkButton } from "@/components/ui/link-button";
+import { PageHeader } from "@/components/ui/page-header";
 import { db } from "@/db";
 import { application, contact, interview, statusEvent } from "@/db/schema";
 import { SOURCE_LABELS } from "@/lib/constants";

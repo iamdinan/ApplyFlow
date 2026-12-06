@@ -1,16 +1,13 @@
+import type { Application } from "@/db/schema";
 import type { ApplicationStatus } from "./constants";
 
 // Today view grouping (docs/architecture.md → Today view query). Pure, so it
 // runs in the browser where the user's time zone is known, and is unit tested.
 
-export type NextActionItem = {
-  id: string;
-  company: string;
-  role: string;
-  status: ApplicationStatus;
-  nextActionAt: Date;
-  nextActionNote: string | null;
-};
+export type NextActionItem = Pick<
+  Application,
+  "id" | "company" | "role" | "status" | "nextActionNote"
+> & { nextActionAt: Date };
 
 export type TodayGroups = {
   overdue: NextActionItem[];
@@ -36,6 +33,11 @@ function startOfLocalDay(d: Date): Date {
 
 function addLocalDays(d: Date, days: number): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+}
+
+/** A next action is overdue when its date is before today (local time). */
+export function isOverdue(at: Date | null, now: Date = new Date()): boolean {
+  return at !== null && at.getTime() < startOfLocalDay(now).getTime();
 }
 
 /**

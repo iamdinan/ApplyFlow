@@ -12,6 +12,10 @@ export const APPLICATION_STATUSES = [
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
+export function isApplicationStatus(value: unknown): value is ApplicationStatus {
+  return APPLICATION_STATUSES.some((s) => s === value);
+}
+
 export const APPLICATION_SOURCES = [
   "LINKEDIN",
   "REFERRAL",
@@ -67,3 +71,11 @@ export const INTERVIEW_TYPE_LABELS: Record<InterviewType, string> = {
   ONSITE: "Onsite",
   OTHER: "Other",
 };
+
+// { value, label } lists for Mantine Select / SegmentedControl.
+const toOptions = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
+  values.map((value) => ({ value, label: labels[value] }));
+
+export const STATUS_OPTIONS = toOptions(APPLICATION_STATUSES, STATUS_LABELS);
+export const SOURCE_OPTIONS = toOptions(APPLICATION_SOURCES, SOURCE_LABELS);
+export const INTERVIEW_TYPE_OPTIONS = toOptions(INTERVIEW_TYPES, INTERVIEW_TYPE_LABELS);

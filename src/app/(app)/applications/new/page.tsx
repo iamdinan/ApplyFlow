@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ApplicationForm, FormSkeleton } from "@/components/applications/application-form";
-import { PageHeader } from "@/components/layout/page-header";
+import { PageHeader } from "@/components/ui/page-header";
 import { requireUser } from "@/lib/session";
 
 export default function NewApplicationPage() {

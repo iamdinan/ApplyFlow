@@ -43,7 +43,8 @@ src/
   lib/                   auth.ts, auth-client.ts, session.ts, constants.ts (enums + labels), validation.ts,
                          status.ts (changeStatus), stats.ts, today.ts, board.ts, action-result.ts
   actions/               Server Actions by domain (applications, interviews, contacts, account; shared.ts = helpers)
-  components/            by feature: auth/, board/, applications/, dashboard/, layout/, settings/
+  components/            by feature: auth/, board/, applications/, dashboard/, settings/;
+                         layout/ = app shell, theme, providers, logo; ui/ = generic pieces shared across features
 tests/unit/  tests/e2e/
 ```
 

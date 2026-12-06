@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { Button, Container, Group, Stack, Text, Title } from "@mantine/core";
 import { ColorSchemeToggle } from "@/components/layout/color-scheme-toggle";
-import { LinkButton } from "@/components/layout/link-button";
+import { LinkButton } from "@/components/ui/link-button";
 import { Logo, LogoMark } from "@/components/layout/logo";
 import { getSession } from "@/lib/session";
 import classes from "./landing.module.css";

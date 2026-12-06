@@ -33,14 +33,11 @@ import {
   APPLICATION_STATUSES,
   STATUS_COLORS,
   STATUS_LABELS,
+  isApplicationStatus,
   type ApplicationStatus,
 } from "@/lib/constants";
 import { BoardCardView } from "./board-card";
 import classes from "./board.module.css";
-
-function isStatus(id: unknown): id is ApplicationStatus {
-  return APPLICATION_STATUSES.some((s) => s === id);
-}
 
 // Pointer: the column under the pointer. Keyboard has no pointer, so fall
 // back to the column the dragged card overlaps most.
@@ -57,7 +54,7 @@ const coordinateGetter: KeyboardCoordinateGetter = (event, { context, currentCoo
 
   const { over, active, droppableRects, collisionRect } = context;
   const fromId: unknown = over?.id ?? active?.data.current?.status;
-  if (!isStatus(fromId) || !collisionRect) return undefined;
+  if (!isApplicationStatus(fromId) || !collisionRect) return undefined;
   const target = APPLICATION_STATUSES[APPLICATION_STATUSES.indexOf(fromId) + step];
   const rect = target ? droppableRects.get(target) : undefined;
   if (!rect) return undefined;
@@ -105,9 +102,9 @@ export function Board({ cards: serverCards }: { cards: BoardCard[] }) {
     onDragStart: ({ active }) =>
       `Picked up ${byId.get(String(active.id))?.company ?? "card"}. Use left and right arrows to change column, space to drop, escape to cancel.`,
     onDragOver: ({ over }) =>
-      isStatus(over?.id) ? `Over ${STATUS_LABELS[over.id]}.` : "Not over a column.",
+      isApplicationStatus(over?.id) ? `Over ${STATUS_LABELS[over.id]}.` : "Not over a column.",
     onDragEnd: ({ active, over }) =>
-      isStatus(over?.id)
+      isApplicationStatus(over?.id)
         ? `Dropped ${byId.get(String(active.id))?.company ?? "card"} in ${STATUS_LABELS[over.id]}.`
         : "Dropped. Status unchanged.",
     onDragCancel: () => "Move cancelled. Status unchanged.",
@@ -129,7 +126,7 @@ export function Board({ cards: serverCards }: { cards: BoardCard[] }) {
     endDrag();
     const card = byId.get(String(event.active.id));
     const to = event.over?.id;
-    if (!card || !isStatus(to) || to === card.status) return;
+    if (!card || !isApplicationStatus(to) || to === card.status) return;
 
     const updateMove = (fn: (next: Map<string, Move>) => void) =>
       setMoves((current) => {

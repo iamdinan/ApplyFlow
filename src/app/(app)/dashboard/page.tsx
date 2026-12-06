@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { and, asc, eq, isNotNull, lte, notInArray } from "drizzle-orm";
-import { Card, Grid, GridCol, SimpleGrid, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { Grid, GridCol, SimpleGrid, Skeleton, Stack } from "@mantine/core";
 import { SourceChart } from "@/components/dashboard/source-chart";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { TodayView } from "@/components/dashboard/today-view";
 import { WeeklyChart } from "@/components/dashboard/weekly-chart";
-import { LinkButton } from "@/components/layout/link-button";
-import { PageHeader } from "@/components/layout/page-header";
+import { LinkButton } from "@/components/ui/link-button";
+import { MessageCard } from "@/components/ui/message-card";
+import { PageHeader } from "@/components/ui/page-header";
 import { db } from "@/db";
 import { application, statusEvent } from "@/db/schema";
 import { requireUser } from "@/lib/session";
@@ -92,18 +93,12 @@ async function DashboardContent() {
 
 function EmptyState() {
   return (
-    <Card py={48}>
-      <Stack align="center" gap="xs">
-        <Title order={3}>Nothing to show yet</Title>
-        <Text c="dimmed" ta="center" maw={440}>
-          Add your first application. Your next actions and stats will appear here as
-          you track it.
-        </Text>
-        <LinkButton href="/applications/new" mt="sm">
-          Add application
-        </LinkButton>
-      </Stack>
-    </Card>
+    <MessageCard
+      title="Nothing to show yet"
+      message="Add your first application. Your next actions and stats will appear here as you track it."
+    >
+      <LinkButton href="/applications/new">Add application</LinkButton>
+    </MessageCard>
   );
 }
 

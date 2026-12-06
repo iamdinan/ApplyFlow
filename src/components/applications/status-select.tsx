@@ -5,19 +5,11 @@ import { Select } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { changeStatus } from "@/actions/applications";
 import {
-  APPLICATION_STATUSES,
   STATUS_LABELS,
+  STATUS_OPTIONS,
+  isApplicationStatus,
   type ApplicationStatus,
 } from "@/lib/constants";
-
-const options = APPLICATION_STATUSES.map((value) => ({
-  value,
-  label: STATUS_LABELS[value],
-}));
-
-function isStatus(value: string | null): value is ApplicationStatus {
-  return APPLICATION_STATUSES.some((s) => s === value);
-}
 
 /** Changes status in place (optimistic, rolled back with a toast on failure). */
 export function StatusSelect({
@@ -37,7 +29,7 @@ export function StatusSelect({
   }
 
   async function handleChange(next: string | null) {
-    if (!isStatus(next) || next === value) return;
+    if (!isApplicationStatus(next) || next === value) return;
     const previous = value;
     setValue(next);
     setSaving(true);
@@ -58,7 +50,7 @@ export function StatusSelect({
   return (
     <Select
       label="Status"
-      data={options}
+      data={STATUS_OPTIONS}
       value={value}
       onChange={handleChange}
       allowDeselect={false}

@@ -5,14 +5,12 @@ import { Badge, Card, Group, Text } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
 import { daysSince, daysSinceLabel, type BoardCard } from "@/lib/board";
 import { SOURCE_LABELS } from "@/lib/constants";
+import { isOverdue } from "@/lib/today";
 
 /** Card content. Dates depend on the browser's time zone, so they fill in after mount. */
 export function BoardCardView({ card }: { card: BoardCard }) {
   const mounted = useMounted();
-  const overdue =
-    mounted &&
-    card.nextActionAt !== null &&
-    dayjs(card.nextActionAt).isBefore(dayjs().startOf("day"));
+  const overdue = mounted && isOverdue(card.nextActionAt);
 
   return (
     <Card withBorder padding="sm" radius="md">

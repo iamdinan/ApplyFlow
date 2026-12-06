@@ -1,15 +1,11 @@
 "use client";
 
 import { Text, Timeline } from "@mantine/core";
-import { STATUS_LABELS, type ApplicationStatus } from "@/lib/constants";
-import { LocalDate } from "./local-date";
+import { LocalDate } from "@/components/ui/local-date";
+import type { StatusEvent } from "@/db/schema";
+import { STATUS_LABELS } from "@/lib/constants";
 
-export type TimelineEvent = {
-  id: string;
-  fromStatus: ApplicationStatus | null;
-  toStatus: ApplicationStatus;
-  createdAt: Date;
-};
+type TimelineEvent = Pick<StatusEvent, "id" | "fromStatus" | "toStatus" | "createdAt">;
 
 /** Status history, newest first. */
 export function StatusTimeline({ events }: { events: TimelineEvent[] }) {
