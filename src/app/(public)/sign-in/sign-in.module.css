@@ -1,0 +1,179 @@
+.page {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 100vh;
+  background-color: var(--mantine-color-body);
+}
+
+@media (min-width: 62em) {
+  .page {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+/* Brand panel (desktop only). */
+.brand {
+  position: relative;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xl);
+  padding: 48px 56px;
+  color: var(--mantine-color-white);
+  background-color: light-dark(var(--mantine-color-brand-7), var(--mantine-color-brand-9));
+}
+
+@media (min-width: 62em) {
+  .brand {
+    display: flex;
+  }
+}
+
+/* Soft dot grid for texture, fading towards the bottom. */
+.brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+  pointer-events: none;
+}
+
+.brand > * {
+  position: relative;
+}
+
+.features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.feature {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.featureIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: rgba(255, 255, 255, 0.16);
+  margin-top: 1px;
+}
+
+/* Decorative mini board. */
+.preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 460px;
+  padding: 14px;
+  border-radius: var(--mantine-radius-lg);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.previewColumn {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.previewLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+
+.previewDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.previewCard {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.95);
+  color: var(--mantine-color-gray-9);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+
+.previewCard[data-lifted] {
+  transform: rotate(-2.5deg) translateY(-2px);
+  box-shadow: 0 8px 18px -6px rgba(16, 24, 40, 0.35);
+}
+
+.previewRole {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.previewLine {
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background-color: var(--mantine-color-gray-2);
+}
+
+/* Sign-in side. */
+.formSide {
+  display: flex;
+  flex-direction: column;
+  padding: var(--mantine-spacing-lg);
+  background-color: var(--app-bg-subtle);
+}
+
+@media (min-width: 62em) {
+  .formSide {
+    padding: 48px;
+    background-color: var(--mantine-color-body);
+  }
+}
+
+.formWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form {
+  width: 100%;
+  max-width: 380px;
+}
+
+.googleButton {
+  height: 46px;
+  font-weight: 600;
+}
+
+.homeLink {
+  display: inline-block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.backLink {
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}

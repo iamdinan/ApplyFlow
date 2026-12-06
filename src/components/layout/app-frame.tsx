@@ -3,9 +3,10 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppShell, Burger, Group, NavLink, Text } from "@mantine/core";
+import { AppShell, Burger, Group, NavLink } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { ColorSchemeToggle } from "./color-scheme-toggle";
+import { Logo } from "./logo";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard" },
@@ -38,9 +39,13 @@ export function AppFrame({
               size="sm"
               aria-label="Toggle navigation"
             />
-            <Text component={Link} href="/dashboard" fw={700} c="bright" td="none">
-              Job Tracker
-            </Text>
+            <Link
+              href="/dashboard"
+              aria-label="Job Tracker dashboard"
+              style={{ color: "inherit", textDecoration: "none" }}
+            >
+              <Logo size={28} textSize="md" />
+            </Link>
           </Group>
           <Group gap="sm">
             <ColorSchemeToggle />
