@@ -65,3 +65,21 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** Deleting an account should not destroy data; it should only make it disappear from the app.
 - **Decision:** `deleteAccount` sets `user.deactivated_at` (a Better Auth `additionalField`) and ends sessions. No rows are deleted. Related data is hidden implicitly because all queries are scoped to the session user.
 - **Consequences:** Data model change to `user` only. Deactivated users cannot sign in and there is no reactivation in this version. Individual application deletion is unchanged (hard delete, cascades). Data is retained indefinitely, which has privacy implications to revisit before sharing the app with others. Supersedes the "delete user (cascades)" behavior in the original spec.
+
+## 011 — Separate Neon branches per environment
+*2026-12-06*
+- **Context:** Local development and E2E tests write throwaway data and run migrations; doing that against the production database risks real data. Neon branches are cheap copy-on-write copies of a database.
+- **Decision:** One Neon project with branches `main` (production, Vercel), `dev` (child of `main`, local `npm run dev`) and `test` (child of `main`, Playwright E2E). Each environment points at its branch through `DATABASE_URL`. Schema changes ship as committed `drizzle-kit generate` migrations, applied to `dev` first and to `main` only on deploy; `drizzle-kit push` is never used against `main`. Per-PR preview branches (Neon's Vercel integration) are deferred.
+- **Consequences:** No code change beyond reading `DATABASE_URL`. `dev` and `test` can be reset from `main` at any time. E2E needs its own `DATABASE_URL` (set up in M8). Migration files in `drizzle/` are the only path for schema changes to production.
+
+## 012 — Better Auth tables use `timestamp` (no time zone)
+*2026-12-06*
+- **Context:** AGENTS.md says timestamps are `timestamptz`, but the Better Auth CLI generates Drizzle `timestamp(...)` columns for `user`, `session`, `account` and `verification`, with no option to change it, and `db/schema/auth.ts` must not be hand-edited.
+- **Decision:** Keep the generated `timestamp` columns for Better Auth tables (including `user.deactivated_at`). Application tables (`application`, `status_event`, `interview`, `contact`) still use `timestamptz`.
+- **Consequences:** Values in auth tables are UTC by convention: Drizzle writes `Date`s as UTC ISO strings and reads them back as UTC, and Neon's default session time zone is GMT, so `now()` defaults are UTC too. Don't change the database or role time zone. Revisit if the Better Auth generator gains a time zone option.
+
+## 013 — Session guard in pages, not the `(app)` layout
+*2026-12-06*
+- **Context:** The plan put the session guard in `(app)/layout.tsx`. With Cache Components (Next.js 16), a layout that redirects instead of rendering `{children}` drops the page segment and fails instant-navigation validation, and layouts don't re-run on client navigation between sibling pages, so a layout-only check isn't a reliable guard.
+- **Decision:** The `(app)` layout always renders the AppShell and `{children}`; the avatar menu reads the session behind its own `<Suspense>`. Each `(app)` page calls `requireUser()` from `lib/session.ts` inside a `<Suspense>` boundary, which redirects to `/sign-in` when there is no session or the user is deactivated. Server Actions still check the session themselves (hard rule 4).
+- **Consequences:** Every new `(app)` page must call `requireUser()`; it also returns the user id needed to scope queries. Static parts of a page (titles) can render before the redirect, so no user data may sit outside the guarded boundary.

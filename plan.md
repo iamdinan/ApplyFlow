@@ -89,27 +89,27 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M1**
+**Current milestone: M4**
 
 ### M1 — Setup
-- [ ] Next.js + TypeScript (strict), ESLint, path aliases
-- [ ] Mantine installed; MantineProvider + ColorSchemeScript in root layout; notifications provider
-- [ ] Drizzle + Neon (`neon-serverless` driver), `drizzle.config.ts`
-- [ ] `.env.example`; npm scripts from `AGENTS.md`
-- [ ] Vitest and Playwright configured with one passing smoke test
+- [x] Next.js + TypeScript (strict), ESLint, path aliases
+- [x] Mantine installed; MantineProvider + ColorSchemeScript in root layout; notifications provider
+- [x] Drizzle + Neon (`neon-serverless` driver), `drizzle.config.ts`
+- [x] `.env.example`; npm scripts from `AGENTS.md`
+- [x] Vitest and Playwright configured with one passing smoke test
 
 ### M2 — Auth
-- [ ] Better Auth server + client config with Google provider and Drizzle adapter; `deactivatedAt` as a user `additionalField`
-- [ ] Generate auth schema, run first migration
-- [ ] `/api/auth/[...all]` handler
-- [ ] Landing and sign-in pages; sign-out
-- [ ] `(app)` layout: session guard + AppShell with sidebar/header
+- [x] Better Auth server + client config with Google provider and Drizzle adapter; `deactivatedAt` as a user `additionalField`
+- [x] Generate auth schema, run first migration
+- [x] `/api/auth/[...all]` handler
+- [x] Landing and sign-in pages; sign-out
+- [x] `(app)` layout: session guard + AppShell with sidebar/header (guard is per page, see decision 013)
 
 ### M3 — Core data
-- [ ] App schema (`application`, `status_event`, `interview`, `contact`) + migration
-- [ ] Zod schemas in `lib/validation.ts`
-- [ ] `changeStatus` helper with unit tests (transaction, `applied_at` rule, same-status skip)
-- [ ] Create, list, edit, delete application
+- [x] App schema (`application`, `status_event`, `interview`, `contact`) + migration
+- [x] Zod schemas in `lib/validation.ts`
+- [x] `changeStatus` helper with unit tests (transaction, `applied_at` rule, same-status skip)
+- [x] Create, list, edit, delete application (interim list on `/board` until M5)
 
 ### M4 — Detail page
 - [ ] Header with status select, next action block, timeline

@@ -13,10 +13,27 @@ Browser ──► Next.js (Vercel)
 
 ---
 
+## Environments (Neon branches)
+One Neon project, one branch per environment. Each environment sets `DATABASE_URL` to its branch's **pooled** connection string. See decision 011.
+
+| Branch | Parent | Used by | Notes |
+|---|---|---|---|
+| `main` | — | Production (Vercel) | Real data. Schema changes only via committed migrations on deploy. |
+| `dev` | `main` | Local `npm run dev` (`.env`) | Can be reset from `main` at any time. |
+| `test` | `main` | Playwright E2E | Seeded test user/session; reset before E2E runs. Wired up in M8. |
+
+### Migration flow
+1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.
+2. `npx drizzle-kit migrate` against `dev`; verify locally.
+3. On deploy, apply the same committed migrations to `main`.
+4. Never run `drizzle-kit push` against `main`.
+
+---
+
 ## Authentication
 - Better Auth with `socialProviders.google` only. Drizzle adapter, `provider: "pg"`.
 - Better Auth owns `user`, `session`, `account` (holds the Google link) and `verification`. Generated with the Better Auth CLI into `db/schema/auth.ts`; the app doesn't modify these tables directly.
-- `(app)/layout.tsx` checks the session on the server and redirects to `/sign-in` if missing **or if the user is deactivated**.
+- `(app)/layout.tsx` renders the AppShell and always renders `{children}`. Every `(app)` page calls `requireUser()` (`lib/session.ts`) inside a `<Suspense>` boundary; it redirects to `/sign-in` if the session is missing **or if the user is deactivated**. Server Actions check the session themselves. See decision 013.
 
 ### Account deactivation (soft delete)
 - Better Auth's `user` gets one extra column, `deactivated_at` (timestamptz, null = active), added via the `user.additionalFields` option (`deactivatedAt`) and generated into `db/schema/auth.ts` by the CLI, never hand-edited.
@@ -54,7 +71,7 @@ interview_type:     PHONE_SCREEN | TECHNICAL | BEHAVIORAL | HR | ONSITE | OTHER
 ```
 
 ### Conventions
-IDs: `text`, `crypto.randomUUID()` (matches Better Auth's text IDs). Timestamps: `timestamptz`, UTC.
+IDs: `text`, `crypto.randomUUID()` (Better Auth is configured with the same generator). Timestamps: `timestamptz`, UTC. Exception: Better Auth tables use generated `timestamp` columns holding UTC (decision 012).
 
 ### `application`
 | Column | Type | Null | Default | Notes |
@@ -117,7 +134,7 @@ Index: `(application_id)`.
 - `user` 1 → many `application` (cascade exists at the DB level, but the app never hard-deletes a user; deleting an account only sets `deactivated_at`)
 - `application` 1 → many `status_event`, `interview`, `contact` (delete application → delete children)
 
-### Status rules (`changeStatus`)
+### Status rules (`changeStatus`, `lib/status.ts`)
 1. Runs in one transaction: update `application.status` + `updated_at`, insert `status_event`.
 2. If `to_status` equals the current status, do nothing.
 3. If `to_status = APPLIED` and `applied_at` is null, set `applied_at = now()`.
