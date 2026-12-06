@@ -1,0 +1,67 @@
+# decisions.md
+
+Append-only log. Add new entries at the bottom; don't edit old ones. If a decision is reversed, add a new entry that supersedes it.
+
+Format: **Context** (why it came up) · **Decision** · **Consequences**
+
+---
+
+## 001 — Drizzle ORM instead of Prisma
+*2026-12-06*
+- **Context:** Needed an ORM for Postgres. Prisma is easier to learn; Drizzle is lighter and closer to SQL.
+- **Decision:** Drizzle ORM with drizzle-kit for migrations.
+- **Consequences:** Schema is written in TypeScript (`db/schema/`). Types come from `$inferSelect`. Better Auth's Drizzle adapter is used for auth tables.
+
+## 002 — Mantine instead of shadcn/ui
+*2026-12-06*
+- **Context:** Needed a component library. shadcn/ui + Tailwind was the other option.
+- **Decision:** Mantine (core, hooks, form, dates, charts, notifications).
+- **Consequences:** No Tailwind. Charts via `@mantine/charts` (Recharts underneath) so they match the theme. Interactive components must be client components.
+
+## 003 — Better Auth instead of Auth.js
+*2026-12-06*
+- **Context:** Auth.js was the first choice, but its maintainers now recommend Better Auth for new projects; Auth.js receives only security patches.
+- **Decision:** Better Auth with the Drizzle adapter.
+- **Consequences:** Better Auth owns `user`, `session`, `account`, `verification`; there is no app-defined User table. `application.user_id` references Better Auth's text `user.id`.
+
+## 004 — Google as the only sign-in method
+*2026-12-06*
+- **Context:** Personal app; no need for passwords or email verification flows.
+- **Decision:** Google OAuth only.
+- **Consequences:** Requires Google Cloud OAuth setup and a published consent screen for production. E2E tests use a seeded test session instead of real Google sign-in.
+
+## 005 — Company stored as text, not a separate table
+*2026-12-06*
+- **Context:** A Company table helps only when applying to the same company many times.
+- **Decision:** `application.company` is a text field.
+- **Consequences:** Simpler schema. No per-company grouping. Can be migrated to a table later if needed.
+
+## 006 — Status history table (`status_event`)
+*2026-12-06*
+- **Context:** Stats like response rate need to know whether an application *ever* reached a status, not just its current one.
+- **Decision:** Keep current status on `application` and log every change in `status_event`.
+- **Consequences:** Status must only change through `changeStatus()`, which writes both in one transaction. Enables timeline and stats.
+
+## 007 — Neon WebSocket driver instead of HTTP
+*2026-12-06*
+- **Context:** `changeStatus()` needs an interactive transaction; Neon's HTTP driver doesn't support them.
+- **Decision:** Use Drizzle's `neon-serverless` driver with a WebSocket Pool.
+- **Consequences:** Slightly more setup than `neon-http`; transactions work as expected.
+
+## 008 — No manual card ordering on the board
+*2026-12-06*
+- **Context:** Manual ordering needs a position field and reorder logic.
+- **Decision:** Cards sorted by `updated_at` descending within each column.
+- **Consequences:** Dragging only changes status, not position. Simpler schema and actions.
+
+## 009 — Stretch features deferred
+*2026-12-06*
+- **Context:** Keep the MVP small and finishable.
+- **Decision:** Defer URL autofill, funnel chart, auto-ghosted detection, interview prep notes and CSV import/export.
+- **Consequences:** Listed as out of scope in the root `plan.md`. Revisit after the MVP is deployed.
+
+## 010 — Account deletion is a soft delete
+*2026-12-06*
+- **Context:** Deleting an account should not destroy data; it should only make it disappear from the app.
+- **Decision:** `deleteAccount` sets `user.deactivated_at` (a Better Auth `additionalField`) and ends sessions. No rows are deleted. Related data is hidden implicitly because all queries are scoped to the session user.
+- **Consequences:** Data model change to `user` only. Deactivated users cannot sign in and there is no reactivation in this version. Individual application deletion is unchanged (hard delete, cascades). Data is retained indefinitely, which has privacy implications to revisit before sharing the app with others. Supersedes the "delete user (cascades)" behavior in the original spec.
