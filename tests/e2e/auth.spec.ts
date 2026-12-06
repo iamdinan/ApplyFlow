@@ -5,11 +5,17 @@ test("auth API is mounted", async ({ request }) => {
   expect(res.ok()).toBe(true);
 });
 
-test("landing page offers Google sign-in", async ({ page }) => {
+test("landing page links to sign-in", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("button", { name: "Sign in with Google" }).first(),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/sign-in");
+  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute(
+    "href",
+    "/sign-in",
+  );
+
+  await page.getByRole("link", { name: "Get started" }).click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page.getByRole("button", { name: "Sign in with Google" })).toBeVisible();
 });
 
 for (const path of [

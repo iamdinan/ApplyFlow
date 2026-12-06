@@ -1,7 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { Container, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { ColorSchemeToggle } from "@/components/layout/color-scheme-toggle";
 import { LinkButton } from "@/components/layout/link-button";
 import { Logo } from "@/components/layout/logo";
@@ -11,15 +10,15 @@ import classes from "./landing.module.css";
 export default function LandingPage() {
   return (
     <div className={classes.page}>
-      <header>
+      <header className={classes.header}>
         <Container size="lg" className={classes.headerInner}>
           <Link href="/" className={classes.plainLink} aria-label="Job Tracker home">
             <Logo size={28} textSize="md" />
           </Link>
           <Group gap="sm">
             <ColorSchemeToggle />
-            <Suspense fallback={null}>
-              <DashboardLink />
+            <Suspense fallback={<SignInLink />}>
+              <HeaderAction />
             </Suspense>
           </Group>
         </Container>
@@ -29,78 +28,166 @@ export default function LandingPage() {
         <section className={classes.hero}>
           <Container size="lg">
             <Stack align="center" gap="md" ta="center">
+              <Text className={classes.eyebrow}>For job and internship applications</Text>
               <Title order={1} className={classes.headline}>
                 Know where every application stands, and{" "}
                 <span className={classes.accent}>what to do next.</span>
               </Title>
               <Text size="lg" c="dimmed" maw={560}>
-                A simple board for your job and internship applications. Track each one
-                from wishlist to offer and never miss a follow-up.
+                A simple board for your job search. Track each application from wishlist to
+                offer, never miss a follow-up, and see which sources actually reply.
               </Text>
-              <Stack gap={8} align="center" mt="sm">
-                <GoogleSignInButton withLogo variant="default" size="md" className={classes.googleButton} />
+              <Stack gap={10} align="center" mt="sm">
+                <LinkButton href="/sign-in" size="md" className={classes.cta} rightSection={<ArrowIcon />}>
+                  Get started
+                </LinkButton>
                 <Text size="xs" c="dimmed">
-                  Your applications are private to your account.
+                  Sign in with Google. Your applications stay private to your account.
                 </Text>
               </Stack>
             </Stack>
+          </Container>
+        </section>
 
+        <section className={classes.previewBand} aria-label="Board preview">
+          <Container size="lg">
             <BoardMock />
           </Container>
         </section>
 
-        <section className={classes.features} aria-label="Features">
-          <Container size={820}>
-            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing={40} verticalSpacing={32}>
+        <section className={classes.section} aria-labelledby="features-title">
+          <Container size="lg">
+            <SectionHeading
+              id="features-title"
+              kicker="Features"
+              title="Three views for the whole search"
+              text="From the first application to the final offer, without spreadsheets."
+            />
+            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="lg" mt={40}>
               <Feature icon={<BoardIcon />} title="Board">
-                Drag applications between statuses. Every move is logged on the timeline.
+                Drag applications between Wishlist, Applied, Interviewing, Offer and more.
+                Every move is logged on the timeline.
               </Feature>
               <Feature icon={<CalendarIcon />} title="Today">
-                Next actions grouped into overdue, today and the coming week.
+                Next actions grouped into overdue, today and the coming week, each one done
+                with a click.
               </Feature>
               <Feature icon={<ChartIcon />} title="Stats">
-                Response and interview rates, and which sources bring replies.
+                Response and interview rates, applications per week, and which sources bring
+                replies.
               </Feature>
             </SimpleGrid>
+          </Container>
+        </section>
+
+        <section className={classes.section} aria-labelledby="steps-title">
+          <Container size="lg">
+            <SectionHeading
+              id="steps-title"
+              kicker="How it works"
+              title="Up and running in a minute"
+            />
+            <ol className={classes.steps}>
+              <Step n={1} title="Add an application">
+                Company, role, source and a link to the posting.
+              </Step>
+              <Step n={2} title="Move it along">
+                Drag the card as you hear back. The timeline keeps the history.
+              </Step>
+              <Step n={3} title="Follow up on time">
+                Set a next action and it shows up on your dashboard when it&apos;s due.
+              </Step>
+            </ol>
           </Container>
         </section>
       </main>
 
       <footer className={classes.footer}>
         <Container size="lg">
-          <Text size="xs" c="dimmed">
-            Job Tracker · A personal tracker for job and internship applications.
-          </Text>
+          <Group justify="space-between" gap="sm">
+            <Logo size={22} textSize="sm" />
+            <Text size="xs" c="dimmed">
+              A personal tracker for job and internship applications.
+            </Text>
+          </Group>
         </Container>
       </footer>
     </div>
   );
 }
 
-/** Signed-in visitors get a way back into the app; others sign in from the hero. */
-async function DashboardLink() {
-  const session = await getSession();
-  if (!session || session.user.deactivatedAt) return null;
+function SignInLink() {
   return (
-    <LinkButton href="/dashboard" variant="default">
-      Open dashboard
+    <LinkButton href="/sign-in" variant="default">
+      Sign in
     </LinkButton>
+  );
+}
+
+/** Sign in for visitors; a way back into the app for signed-in users. */
+async function HeaderAction() {
+  const session = await getSession();
+  if (session && !session.user.deactivatedAt) {
+    return <LinkButton href="/dashboard">Open dashboard</LinkButton>;
+  }
+  return <SignInLink />;
+}
+
+function SectionHeading({
+  id,
+  kicker,
+  title,
+  text,
+}: {
+  id: string;
+  kicker: string;
+  title: string;
+  text?: string;
+}) {
+  return (
+    <Stack gap={6} align="center" ta="center">
+      <Text className={classes.kicker}>{kicker}</Text>
+      <Title order={2} id={id} className={classes.sectionTitle}>
+        {title}
+      </Title>
+      {text && (
+        <Text c="dimmed" maw={520}>
+          {text}
+        </Text>
+      )}
+    </Stack>
   );
 }
 
 function Feature({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div>
-      <Group gap={10} wrap="nowrap">
-        <span className={classes.featureIcon} aria-hidden="true">
-          {icon}
-        </span>
-        <Text fw={600}>{title}</Text>
-      </Group>
-      <Text size="sm" c="dimmed" mt={8}>
+    <div className={classes.feature}>
+      <span className={classes.featureIcon} aria-hidden="true">
+        {icon}
+      </span>
+      <Text fw={600} size="lg" mt="md">
+        {title}
+      </Text>
+      <Text size="sm" c="dimmed" mt={6}>
         {children}
       </Text>
     </div>
+  );
+}
+
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <li className={classes.step}>
+      <span className={classes.stepNumber} aria-hidden="true">
+        {n}
+      </span>
+      <div>
+        <Text fw={600}>{title}</Text>
+        <Text size="sm" c="dimmed" mt={4}>
+          {children}
+        </Text>
+      </div>
+    </li>
   );
 }
 
@@ -143,7 +230,7 @@ function BoardMock() {
             <div key={card.role} className={classes.card} data-lifted={("lifted" in card && card.lifted) || undefined}>
               <div className={classes.cardRole}>{card.role}</div>
               <div className={classes.cardMeta}>
-                <span>{card.source}</span>
+                <span className={classes.tag}>{card.source}</span>
                 <span>{card.meta}</span>
               </div>
             </div>
@@ -154,11 +241,19 @@ function BoardMock() {
   );
 }
 
-function Icon({ children }: { children: ReactNode }) {
+function Icon({ children, size = 20 }: { children: ReactNode; size?: number }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       {children}
     </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <Icon size={16}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Icon>
   );
 }
 
