@@ -791,6 +791,13 @@
 
 /* Footer */
 .footer {
-  padding: 28px 0;
+  padding: 20px 0;
   border-top: 1px solid var(--line);
+}
+
+.footerInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
 }

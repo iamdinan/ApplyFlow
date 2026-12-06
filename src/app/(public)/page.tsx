@@ -142,13 +142,11 @@ export default function LandingPage() {
       </main>
 
       <footer className={classes.footer}>
-        <Container size="lg">
-          <Group justify="space-between" gap="sm">
-            <Logo size={22} textSize="sm" />
-            <Text size="xs" c="dimmed">
-              A personal tracker for job and internship applications.
-            </Text>
-          </Group>
+        <Container size="lg" className={classes.footerInner}>
+          <Logo size={22} textSize="sm" />
+          <Text size="xs" c="dimmed">
+            Enchanted by Dinan🪄
+          </Text>
         </Container>
       </footer>
     </div>
