@@ -89,7 +89,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ## Milestones
 
-**Current milestone: M7**
+**Current milestone: M8**
 
 ### M1 — Setup
 - [x] Next.js + TypeScript (strict), ESLint, path aliases
@@ -127,9 +127,9 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Stat cards + charts (`@mantine/charts`)
 
 ### M7 — Polish
-- [ ] Empty and loading states everywhere
-- [ ] Mobile layout, dark mode toggle
-- [ ] Settings page (profile, sign out, delete account = deactivate)
+- [x] Empty and loading states everywhere
+- [x] Mobile layout, dark mode toggle
+- [x] Settings page (profile, sign out, delete account = deactivate)
 
 ### M8 — Tests & deploy
 - [ ] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)
