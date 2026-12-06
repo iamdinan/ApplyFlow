@@ -12,13 +12,18 @@ test("landing page offers Google sign-in", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("protected pages redirect to sign-in when signed out", async ({
-  page,
-}) => {
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-});
+for (const path of [
+  "/dashboard",
+  "/board",
+  "/applications/new",
+  `/applications/${crypto.randomUUID()}/edit`,
+]) {
+  test(`${path} redirects to sign-in when signed out`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  });
+}
 
 test("sign-in page shows an error from the OAuth callback", async ({
   page,
