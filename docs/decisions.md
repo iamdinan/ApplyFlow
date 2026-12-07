@@ -113,3 +113,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** Decision 017 made List the default only below the `md` breakpoint. Even on wide screens the seven columns don't fit, and the list shows every status without scrolling sideways.
 - **Decision:** The list is the primary view of `/board` and the default on every screen size; it comes first in the switch (List / Board). The kanban stays as the other option, and a saved choice per device still wins. This replaces the screen-size default in 017.
 - **Consequences:** The view no longer depends on a media query. The page still waits for the client to read the saved choice, with a list-shaped skeleton in the meantime. The M9 E2E flow has to switch to Board before dragging a card.
+
+## 019 — The logo mark is the favicon
+*2026-12-07*
+- **Context:** The favicon was still the default `favicon.ico` from Create Next App. The logo only exists as the `LogoMark` component, which colours itself with Mantine CSS variables that a favicon file can't read.
+- **Decision:** `src/app/icon.svg` copies the mark's shapes with the brand colour hardcoded (`#5450e4`, brand-6). `src/app/apple-icon.tsx` draws the same mark to a 180×180 PNG with `ImageResponse` from `next/og`, with square corners because iOS applies its own mask. The default `favicon.ico` is removed.
+- **Consequences:** No new dependencies. `apple-icon.tsx` is a Next.js metadata route, prerendered at build time, not an API route, so hard rule 5 still holds. The mark is now defined in three places: if it changes, update `logo.tsx`, `icon.svg` and `apple-icon.tsx` together. `/favicon.ico` returns 404; browsers use the `<link rel="icon">` SVG instead.
