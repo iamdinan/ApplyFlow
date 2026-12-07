@@ -1,8 +1,8 @@
 # ApplyFlow
 
-A personal tracker for job and internship applications: kanban board, next actions and stats.
+A personal tracker for job and internship applications: list and kanban views, next actions and stats.
 
-- **Board:** one column per status (Wishlist → Applied → Assessment → Interviewing → Offer, plus Rejected and Ghosted). Drag a card to change its status.
+- **Board:** applications grouped by status (Wishlist → Applied → Assessment → Interviewing → Offer, plus Rejected and Ghosted). The default List view stacks one collapsible section per status, with a status select on each card; the Board view is a kanban where you drag a card to change its status. The choice is remembered per device.
 - **Application detail:** status timeline, next action, interviews, contacts and notes.
 - **Dashboard:** today's, overdue and upcoming next actions, plus response rate, interview rate and other stats.
 - Google sign-in only. Each user sees only their own data.

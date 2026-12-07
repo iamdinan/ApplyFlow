@@ -171,6 +171,8 @@ Applications where `next_action_at` is not null, status not in (`REJECTED`, `GHO
 
 The server doesn't know the user's time zone, so it fetches up to now + 9 days (`todayQueryUpperBound`) and the browser does the exact cut-off and grouping (`groupNextActions`). Both live in `lib/today.ts` and are unit tested.
 
+Display limits (decision 020): each section shows its first 5 rows (`TODAY_PREVIEW_ROWS`) with a "Show all N" toggle, and Overdue starts collapsed when it holds more than 10 (`OVERDUE_COLLAPSE_AT`), so the stats below stay reachable however many actions pile up. The query itself is not limited; the counts always show the full totals.
+
 ---
 
 ## Non-functional
@@ -181,5 +183,5 @@ The server doesn't know the user's time zone, so it fetches up to now + 9 days (
 - Dates stored UTC, displayed in local time.
 
 ## Testing
-- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping, optimistic moves and the default view choice (`lib/board.ts`), Today view grouping (`lib/today.ts`).
-- **E2E (Playwright, `tests/e2e/`):** today, a smoke test and signed-out checks (protected pages redirect to `/sign-in`, the auth API responds). Planned for M9: create → move on board → timeline shows events → mark next action done, using a seeded test user/session instead of real Google sign-in.
+- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping, optimistic moves and the default view choice (`lib/board.ts`), Today view grouping and section limits (`lib/today.ts`).
+- **E2E (Playwright, `tests/e2e/`):** currently landing page checks (hero, links to sign-in) and signed-out checks (protected pages redirect to `/sign-in`, the sign-in page shows OAuth errors, the auth API responds). Planned for M9: create → move on board → timeline shows events → mark next action done, using a seeded test user/session instead of real Google sign-in.

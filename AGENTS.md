@@ -1,6 +1,6 @@
 # AGENTS.md
 
-ApplyFlow: a job application tracker. Personal app for tracking job/internship applications: kanban board, next actions, stats.
+ApplyFlow: a job application tracker. Personal app for tracking job/internship applications: list and kanban views, next actions, stats.
 
 **Before starting any work:** read `plan.md` and work on the **current milestone only**. For data model, auth and query logic, see `docs/architecture.md`. For the reasons behind past choices, see `docs/decisions.md`.
 
