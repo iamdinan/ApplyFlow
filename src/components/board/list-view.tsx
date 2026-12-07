@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { Accordion, Badge, Box, Card, Flex, Group, Select, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { LIST_OPEN_STATUSES, groupByStatus, type BoardCard } from "@/lib/board";
+import {
+  LIST_OPEN_STATUSES,
+  applicationCountLabel,
+  groupByStatus,
+  type BoardCard,
+} from "@/lib/board";
 import {
   APPLICATION_STATUSES,
   STATUS_COLORS,
@@ -46,7 +51,7 @@ export function ListView({ cards, isPending, moveCard }: CardMoves) {
         return (
           <Accordion.Item key={status} value={status}>
             <Accordion.Control
-              aria-label={`${STATUS_LABELS[status]}, ${count} ${count === 1 ? "application" : "applications"}`}
+              aria-label={`${STATUS_LABELS[status]}, ${applicationCountLabel(count)}`}
             >
               <Group gap={8} wrap="nowrap">
                 <Box className={classes.dot} bg={STATUS_COLORS[status]} />

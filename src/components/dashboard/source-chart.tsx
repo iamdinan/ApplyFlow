@@ -4,8 +4,7 @@ import { BarChart } from "@mantine/charts";
 import { Card, Table, Text, Title } from "@mantine/core";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { formatRate, type SourceStats } from "@/lib/stats";
-
-const BAR_COLOR = "var(--mantine-primary-color-filled)";
+import { BAR_COLOR, barChartStyle } from "./bar-chart-style";
 
 /** Applications per source (chart) with response rate per source (table). */
 export function SourceChart({ bySource }: { bySource: SourceStats[] }) {
@@ -20,16 +19,11 @@ export function SourceChart({ bySource }: { bySource: SourceStats[] }) {
       </Text>
       {hasData ? (
         <BarChart
-          h={200}
+          {...barChartStyle}
           data={data}
           dataKey="source"
           series={[{ name: "applications", label: "Applications", color: BAR_COLOR }]}
           maxBarWidth={36}
-          barProps={{ radius: [4, 4, 0, 0] }}
-          gridAxis="y"
-          tickLine="none"
-          yAxisProps={{ allowDecimals: false, width: 28 }}
-          tooltipAnimationDuration={0}
         />
       ) : (
         <Text size="sm" c="dimmed">

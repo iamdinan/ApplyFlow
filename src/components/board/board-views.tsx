@@ -21,7 +21,7 @@ const VIEW_OPTIONS: { value: BoardView; label: string }[] = [
 
 const HINTS: Record<BoardView, string> = {
   board: "Drag a card to another column to change its status.",
-  list: "Change a card's status from its menu.",
+  list: "Change a card's status with the select beside it.",
 };
 
 /**

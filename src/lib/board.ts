@@ -88,6 +88,11 @@ export const LIST_OPEN_STATUSES: ApplicationStatus[] = APPLICATION_STATUSES.filt
   (status) => !LIST_COLLAPSED_STATUSES.includes(status),
 );
 
+/** "1 application", "3 applications": for status section labels. */
+export function applicationCountLabel(count: number): string {
+  return `${count} ${count === 1 ? "application" : "applications"}`;
+}
+
 /** Whole calendar days from `from` to `now`, in local time. */
 export function daysSince(from: Date, now: Date = new Date()): number {
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
