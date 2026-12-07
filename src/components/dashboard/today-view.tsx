@@ -161,7 +161,8 @@ function TodayRow({ item, overdue }: { item: NextActionItem; overdue: boolean })
             {item.nextActionNote ? ` · ${item.nextActionNote}` : ""}
           </Text>
         </div>
-        <MarkDoneButton applicationId={item.id} variant="light" />
+        {/* flex="none": the text wraps instead of squeezing the button. */}
+        <MarkDoneButton applicationId={item.id} variant="light" flex="none" />
       </Group>
     </Card>
   );

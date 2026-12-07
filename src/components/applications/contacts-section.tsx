@@ -87,7 +87,7 @@ export function ContactsSection({
                     </Group>
                   )}
                 </div>
-                <Group gap={4} wrap="nowrap">
+                <Group gap={4} wrap="nowrap" flex="none">
                   <Button size="compact-xs" variant="subtle" onClick={() => setEditing(item)}>
                     Edit
                   </Button>
