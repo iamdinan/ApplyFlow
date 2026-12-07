@@ -62,6 +62,32 @@ export function applyOverrides(
   return result;
 }
 
+export const BOARD_VIEWS = ["list", "board"] as const;
+export type BoardView = (typeof BOARD_VIEWS)[number];
+
+/** localStorage key for the user's Board / List choice on this device. */
+export const BOARD_VIEW_STORAGE_KEY = "applyflow:board-view";
+
+export function isBoardView(value: unknown): value is BoardView {
+  return BOARD_VIEWS.some((v) => v === value);
+}
+
+/** The view `/board` shows when nothing is saved, on every screen size (decision 018). */
+export const DEFAULT_BOARD_VIEW: BoardView = "list";
+
+/** Which view to show on `/board`: the saved choice, or the default without one (or with an unknown value). */
+export function chooseBoardView(saved: unknown): BoardView {
+  return isBoardView(saved) ? saved : DEFAULT_BOARD_VIEW;
+}
+
+/** List sections that start collapsed: closed applications. */
+export const LIST_COLLAPSED_STATUSES: readonly ApplicationStatus[] = ["REJECTED", "GHOSTED"];
+
+/** List sections that start open. */
+export const LIST_OPEN_STATUSES: ApplicationStatus[] = APPLICATION_STATUSES.filter(
+  (status) => !LIST_COLLAPSED_STATUSES.includes(status),
+);
+
 /** Whole calendar days from `from` to `now`, in local time. */
 export function daysSince(from: Date, now: Date = new Date()): number {
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());

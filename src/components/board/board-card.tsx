@@ -7,13 +7,26 @@ import { daysSince, daysSinceLabel, type BoardCard } from "@/lib/board";
 import { SOURCE_LABELS } from "@/lib/constants";
 import { isOverdue } from "@/lib/today";
 
-/** Card content. Dates depend on the browser's time zone, so they fill in after mount. */
+/** A card on the board. */
 export function BoardCardView({ card }: { card: BoardCard }) {
+  return (
+    <Card withBorder padding="sm" radius="md">
+      <CardDetails card={card} />
+    </Card>
+  );
+}
+
+/**
+ * Company, role, source, days since applied and next action, shared by the
+ * board and list views. Dates depend on the browser's time zone, so they fill
+ * in after mount.
+ */
+export function CardDetails({ card }: { card: BoardCard }) {
   const mounted = useMounted();
   const overdue = mounted && isOverdue(card.nextActionAt);
 
   return (
-    <Card withBorder padding="sm" radius="md">
+    <>
       <Text fw={600} size="sm" lineClamp={1}>
         {card.company}
       </Text>
@@ -39,6 +52,6 @@ export function BoardCardView({ card }: { card: BoardCard }) {
           {card.nextActionNote ? ` · ${card.nextActionNote}` : ""}
         </Text>
       )}
-    </Card>
+    </>
   );
 }

@@ -107,3 +107,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** The board has seven fixed-width columns (about 1,950px), so on most screens, and on every phone, users scroll sideways to follow their applications.
 - **Decision:** Keep the kanban and add a List view on `/board`, switched with a Board / List control. The list stacks one collapsible section per status vertically, in board order, with counts; `REJECTED` and `GHOSTED` start collapsed. Status changes there use a status select on each card, which goes through `changeStatus()` like a drag on the board. With no saved choice, the view defaults to List below Mantine's `md` breakpoint and Board at `md` and up. A user's choice is saved per device in `localStorage`, not in the database, since the right view depends on the screen. This is a new milestone (M8) before Tests & deploy, which becomes M9.
 - **Consequences:** No data model change and no new dependencies. Until the client reads the screen size and the saved choice, the page can't know which view to show, so it renders a loading state for the view area first to avoid a flash of the wrong view. The M9 E2E flow still drags a card on the board view.
+
+## 018 — List is the default board view on every screen
+*2026-12-07*
+- **Context:** Decision 017 made List the default only below the `md` breakpoint. Even on wide screens the seven columns don't fit, and the list shows every status without scrolling sideways.
+- **Decision:** The list is the primary view of `/board` and the default on every screen size; it comes first in the switch (List / Board). The kanban stays as the other option, and a saved choice per device still wins. This replaces the screen-size default in 017.
+- **Consequences:** The view no longer depends on a media query. The page still waits for the client to read the saved choice, with a list-shaped skeleton in the meantime. The M9 E2E flow has to switch to Board before dragging a card.
