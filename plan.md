@@ -51,7 +51,7 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 - Notes.
 
 ### Dashboard (`/dashboard`, default after sign-in)
-- **Today view:** applications with a next action, grouped Overdue / Today / Next 7 days. Excludes `REJECTED` and `GHOSTED`. Each row has "Mark done".
+- **Today view:** applications with a next action, grouped Overdue / Today / Next 7 days. Excludes `REJECTED` and `GHOSTED`. Each row has "Mark done". Each section shows 5 rows, then "Show all N"; Overdue starts collapsed when it has more than 10, so the stats stay reachable.
 - **Stats:** total, active, response rate, interview rate, offers, by-source bar chart, applications per week. Definitions in `docs/architecture.md`.
 - Empty state when there are no applications.
 

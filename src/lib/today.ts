@@ -15,6 +15,25 @@ export type TodayGroups = {
   upcoming: NextActionItem[];
 };
 
+/** Rows a Today section shows before "Show all". */
+export const TODAY_PREVIEW_ROWS = 5;
+/** Overdue starts collapsed when it holds more than this many items. */
+export const OVERDUE_COLLAPSE_AT = 10;
+
+/** collapsed: no rows · preview: first TODAY_PREVIEW_ROWS · all: every row. */
+export type TodaySectionMode = "collapsed" | "preview" | "all";
+
+/** Keeps the Today view short so the stats below stay reachable. */
+export function initialSectionMode(section: keyof TodayGroups, count: number): TodaySectionMode {
+  return section === "overdue" && count > OVERDUE_COLLAPSE_AT ? "collapsed" : "preview";
+}
+
+export function visibleRows<T>(items: readonly T[], mode: TodaySectionMode): readonly T[] {
+  if (mode === "collapsed") return [];
+  if (mode === "preview") return items.slice(0, TODAY_PREVIEW_ROWS);
+  return items;
+}
+
 /** Statuses that never show in the Today view. */
 export const TODAY_EXCLUDED_STATUSES = ["REJECTED", "GHOSTED"] as const satisfies readonly ApplicationStatus[];
 

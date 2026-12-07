@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   groupNextActions,
+  initialSectionMode,
+  OVERDUE_COLLAPSE_AT,
+  TODAY_PREVIEW_ROWS,
+  visibleRows,
   isOverdue,
   todayQueryUpperBound,
   type NextActionItem,
@@ -84,5 +88,33 @@ describe("isOverdue", () => {
 
   it("is false without a date", () => {
     expect(isOverdue(null, NOW)).toBe(false);
+  });
+});
+
+describe("initialSectionMode", () => {
+  it("collapses overdue only past the threshold", () => {
+    expect(initialSectionMode("overdue", OVERDUE_COLLAPSE_AT)).toBe("preview");
+    expect(initialSectionMode("overdue", OVERDUE_COLLAPSE_AT + 1)).toBe("collapsed");
+  });
+
+  it("never collapses today or upcoming", () => {
+    expect(initialSectionMode("today", 100)).toBe("preview");
+    expect(initialSectionMode("upcoming", 100)).toBe("preview");
+  });
+});
+
+describe("visibleRows", () => {
+  const rows = Array.from({ length: 12 }, (_, i) => i);
+
+  it("shows nothing when collapsed", () => {
+    expect(visibleRows(rows, "collapsed")).toEqual([]);
+  });
+
+  it("shows the first TODAY_PREVIEW_ROWS in preview", () => {
+    expect(visibleRows(rows, "preview")).toEqual(rows.slice(0, TODAY_PREVIEW_ROWS));
+  });
+
+  it("shows every row when expanded", () => {
+    expect(visibleRows(rows, "all")).toEqual(rows);
   });
 });
