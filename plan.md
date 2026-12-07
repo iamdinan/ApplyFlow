@@ -21,9 +21,9 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 - Drag to another column → changes status. Optimistic UI; roll back with an error toast on failure.
 - Cards sorted by `updated_at` desc within a column. No manual ordering.
 - Click card → detail page. "Add application" button → create form.
-- Two views, switched with a Board / List control at the top (decision 017):
-  - **Board:** the kanban above. Default at the `md` breakpoint and up.
-  - **List:** one collapsible section per status, stacked vertically in the same order, each with a count. `REJECTED` and `GHOSTED` start collapsed. Same cards and sorting as the board. Status changes from a status select on each card (no drag). Default below `md`.
+- Two views, switched with a List / Board control at the top (decisions 017, 018):
+  - **List:** the primary view and the default on every screen size. One collapsible section per status, stacked vertically in the same order, each with a count. `REJECTED` and `GHOSTED` start collapsed. Same cards and sorting as the board. Status changes from a status select on each card (no drag).
+  - **Board:** the kanban above, for users who switch to it.
   - The user's choice is saved per device and wins over the default.
 
 ### Create / edit application (`/applications/new`, `/applications/[id]/edit`)
@@ -59,7 +59,7 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 Profile from Google (name, email, avatar), appearance (Light / Dark / System), sign out, delete account (type DELETE to confirm). Deleting an account is a soft delete: the user is marked deactivated, sessions are ended, and all data stays in the database but is no longer shown or accessible.
 
 ### General
-Responsive (mobile defaults to the list view; the board view scrolls horizontally when it doesn't fit) · light/dark mode toggle · skeleton loading states · empty states · error toasts · keyboard-accessible (dnd-kit keyboard sensor on).
+Responsive (the list view is the default; the board view scrolls horizontally when it doesn't fit) · light/dark mode toggle · skeleton loading states · empty states · error toasts · keyboard-accessible (dnd-kit keyboard sensor on).
 
 ---
 
@@ -69,7 +69,7 @@ Responsive (mobile defaults to the list view; the board view scrolls horizontall
 | `/` | Public | Landing page (decision 015) |
 | `/sign-in` | Public | Sign-in |
 | `/dashboard` | Required | Today view + stats |
-| `/board` | Required | Kanban or vertical list view |
+| `/board` | Required | Vertical list view (default) or kanban |
 | `/applications/new` | Required | Create |
 | `/applications/[id]` | Required | Detail |
 | `/applications/[id]/edit` | Required | Edit / delete |
@@ -136,11 +136,11 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Settings page (profile, sign out, delete account = deactivate)
 
 ### M8 — List view
-- [ ] Board / List switch on `/board` (Mantine `SegmentedControl`); choice saved per device in `localStorage`
-- [ ] Default view when nothing is saved: List below the `md` breakpoint, Board at `md` and up
-- [ ] List view: collapsible section per status with count, `REJECTED` and `GHOSTED` collapsed by default, empty state per section
-- [ ] Status select on list cards; change goes through `changeStatus()`, optimistic with rollback like the board
-- [ ] Unit tests for choosing the default view
+- [x] List / Board switch on `/board` (Mantine `SegmentedControl`); choice saved per device in `localStorage`
+- [x] Default view when nothing is saved: List on every screen size (decision 018)
+- [x] List view: collapsible section per status with count, `REJECTED` and `GHOSTED` collapsed by default, empty state per section
+- [x] Status select on list cards; change goes through `changeStatus()`, optimistic with rollback like the board
+- [x] Unit tests for choosing the default view
 
 ### M9 — Tests & deploy
 - [ ] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)
@@ -153,7 +153,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [ ] Sign in with Google; users only see their own data
 - [ ] Create, edit, delete applications
 - [ ] Dragging a card changes status and logs an event
-- [ ] Board and list views; list is the default on mobile, and users can switch
+- [ ] List and board views; list is the default, and users can switch
 - [ ] Detail page shows timeline, interviews, contacts
 - [ ] Today view lists overdue, today and upcoming actions
 - [ ] Dashboard shows all stats

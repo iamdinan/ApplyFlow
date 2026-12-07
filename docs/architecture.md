@@ -9,7 +9,7 @@ Browser ──► Next.js (Vercel)
 ```
 - **Reads:** Server Components query Drizzle directly, always scoped to the session user.
 - **Writes:** Server Actions: session → Zod parse → ownership check → write → `revalidatePath`.
-- **Client components:** Mantine interactive UI, forms, the dnd-kit board. They call Server Actions; they never touch the DB.
+- **Client components:** Mantine interactive UI, forms, the dnd-kit board and the list view. They call Server Actions; they never touch the DB.
 
 ---
 
@@ -174,12 +174,12 @@ The server doesn't know the user's time zone, so it fetches up to now + 9 days (
 ---
 
 ## Non-functional
-- Responsive; the board scrolls horizontally when its columns don't fit. A vertical list view, the default on mobile, is planned in M8 (decision 017).
+- Responsive; `/board` has a List / Board switch (decisions 017, 018). With no saved choice it shows the list on every screen size; a click saves the choice per device in `localStorage` (`applyflow:board-view`). Until the browser has read it, the view area shows a list-shaped skeleton. The board scrolls horizontally when its columns don't fit. Both views share one set of optimistic moves (`components/board/use-card-moves.ts`), so a pending change survives switching views.
 - Light/dark mode via Mantine color scheme.
 - Skeleton loading states, empty states, error notifications.
 - Keyboard accessible; dnd-kit keyboard sensor enabled.
 - Dates stored UTC, displayed in local time.
 
 ## Testing
-- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping and optimistic moves (`lib/board.ts`), Today view grouping (`lib/today.ts`).
+- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping, optimistic moves and the default view choice (`lib/board.ts`), Today view grouping (`lib/today.ts`).
 - **E2E (Playwright, `tests/e2e/`):** today, a smoke test and signed-out checks (protected pages redirect to `/sign-in`, the auth API responds). Planned for M9: create → move on board → timeline shows events → mark next action done, using a seeded test user/session instead of real Google sign-in.

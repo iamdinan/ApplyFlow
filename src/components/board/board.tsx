@@ -22,13 +22,7 @@ import {
 } from "@dnd-kit/core";
 import { Badge, Box, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { changeStatus } from "@/actions/applications";
-import {
-  applyOverrides,
-  groupByStatus,
-  type BoardCard,
-  type CardOverride,
-} from "@/lib/board";
+import { groupByStatus, type BoardCard } from "@/lib/board";
 import {
   APPLICATION_STATUSES,
   STATUS_COLORS,
@@ -38,6 +32,7 @@ import {
 } from "@/lib/constants";
 import { BoardCardView } from "./board-card";
 import classes from "./board.module.css";
+import type { CardMoves } from "./use-card-moves";
 
 // Pointer: the column under the pointer. Keyboard has no pointer, so fall
 // back to the column the dragged card overlaps most.
@@ -64,20 +59,8 @@ const coordinateGetter: KeyboardCoordinateGetter = (event, { context, currentCoo
   };
 };
 
-type Move = CardOverride & { pending: boolean };
-
-export function Board({ cards: serverCards }: { cards: BoardCard[] }) {
-  // Optimistic moves on top of the server's cards. A move stays until fresh
-  // server data arrives after it is confirmed; a failed move is dropped,
-  // which puts the card back.
-  const [moves, setMoves] = useState<ReadonlyMap<string, Move>>(new Map());
-  const [prevServerCards, setPrevServerCards] = useState(serverCards);
-  if (serverCards !== prevServerCards) {
-    setPrevServerCards(serverCards);
-    setMoves((current) => new Map([...current].filter(([, move]) => move.pending)));
-  }
-
-  const cards = applyOverrides(serverCards, moves);
+/** Kanban view: drag a card to another column to change its status. */
+export function Board({ cards, isPending, moveCard }: CardMoves) {
   const columns = groupByStatus(cards);
   const [activeId, setActiveId] = useState<string | null>(null);
   // A drop can end with a click on the card underneath; don't navigate then.
@@ -128,22 +111,8 @@ export function Board({ cards: serverCards }: { cards: BoardCard[] }) {
     const to = event.over?.id;
     if (!card || !isApplicationStatus(to) || to === card.status) return;
 
-    const updateMove = (fn: (next: Map<string, Move>) => void) =>
-      setMoves((current) => {
-        const next = new Map(current);
-        fn(next);
-        return next;
-      });
-
-    updateMove((next) => next.set(card.id, { status: to, updatedAt: new Date(), pending: true }));
-    const result = await changeStatus({ applicationId: card.id, status: to });
-    if (result.ok) {
-      updateMove((next) => {
-        const move = next.get(card.id);
-        if (move) next.set(card.id, { ...move, pending: false });
-      });
-    } else {
-      updateMove((next) => next.delete(card.id));
+    const result = await moveCard(card, to);
+    if (!result.ok) {
       notifications.show({
         color: "red",
         title: "Couldn't move card",
@@ -174,7 +143,7 @@ export function Board({ cards: serverCards }: { cards: BoardCard[] }) {
                 <DraggableCard
                   key={card.id}
                   card={card}
-                  disabled={moves.get(card.id)?.pending ?? false}
+                  disabled={isPending(card.id)}
                   onClick={handleCardClick}
                 />
               ))}

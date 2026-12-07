@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { desc, eq } from "drizzle-orm";
-import { Group, Skeleton, Stack } from "@mantine/core";
-import { Board } from "@/components/board/board";
+import { BoardViews } from "@/components/board/board-views";
+import { BoardViewsSkeleton } from "@/components/board/board-views-skeleton";
 import { LinkButton } from "@/components/ui/link-button";
 import { MessageCard } from "@/components/ui/message-card";
 import { PageHeader } from "@/components/ui/page-header";
@@ -14,14 +14,14 @@ export default function BoardPage() {
     <>
       <PageHeader
         title="Board"
-        description="Drag a card to another column to change its status."
+        description="Every application, grouped by status."
         actions={
           <LinkButton href="/applications/new">
             Add application
           </LinkButton>
         }
       />
-      <Suspense fallback={<BoardSkeleton />}>
+      <Suspense fallback={<BoardViewsSkeleton />}>
         <BoardContent />
       </Suspense>
     </>
@@ -47,7 +47,7 @@ async function BoardContent() {
     .orderBy(desc(application.updatedAt));
 
   if (rows.length === 0) return <EmptyState />;
-  return <Board cards={rows} />;
+  return <BoardViews cards={rows} />;
 }
 
 function EmptyState() {
@@ -58,19 +58,5 @@ function EmptyState() {
     >
       <LinkButton href="/applications/new">Add application</LinkButton>
     </MessageCard>
-  );
-}
-
-function BoardSkeleton() {
-  return (
-    <Group align="flex-start" gap="md" wrap="nowrap" style={{ overflow: "hidden" }}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Stack key={i} gap="xs" w={272} style={{ flexShrink: 0 }}>
-          <Skeleton height={20} width="50%" />
-          <Skeleton height={88} />
-          <Skeleton height={88} />
-        </Stack>
-      ))}
-    </Group>
   );
 }

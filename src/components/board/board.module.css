@@ -67,3 +67,19 @@
   border-radius: var(--mantine-radius-md);
   transform: rotate(2deg);
 }
+
+/* List view */
+
+.listCardLink {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.listCardLink:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}

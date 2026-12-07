@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  LIST_OPEN_STATUSES,
+  chooseBoardView,
   daysSince,
   daysSinceLabel,
   groupByStatus,
@@ -85,5 +87,29 @@ describe("daysSince", () => {
     expect(daysSinceLabel(0)).toBe("Applied today");
     expect(daysSinceLabel(1)).toBe("Applied 1 day ago");
     expect(daysSinceLabel(12)).toBe("Applied 12 days ago");
+  });
+});
+
+describe("chooseBoardView", () => {
+  it("defaults to List when nothing is saved", () => {
+    expect(chooseBoardView(undefined)).toBe("list");
+    expect(chooseBoardView(null)).toBe("list");
+  });
+
+  it("uses a saved choice", () => {
+    expect(chooseBoardView("board")).toBe("board");
+    expect(chooseBoardView("list")).toBe("list");
+  });
+
+  it("ignores unknown saved values", () => {
+    expect(chooseBoardView("kanban")).toBe("list");
+    expect(chooseBoardView("")).toBe("list");
+    expect(chooseBoardView(42)).toBe("list");
+  });
+});
+
+describe("list sections", () => {
+  it("open every status except Rejected and Ghosted, in board order", () => {
+    expect(LIST_OPEN_STATUSES).toEqual(["WISHLIST", "APPLIED", "ASSESSMENT", "INTERVIEWING", "OFFER"]);
   });
 });
