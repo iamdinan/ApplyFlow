@@ -171,7 +171,7 @@ Applications where `next_action_at` is not null, status not in (`REJECTED`, `GHO
 
 The server doesn't know the user's time zone, so it fetches up to now + 9 days (`todayQueryUpperBound`) and the browser does the exact cut-off and grouping (`groupNextActions`). Both live in `lib/today.ts` and are unit tested.
 
-Display limits (decision 020): each section shows its first 5 rows (`TODAY_PREVIEW_ROWS`) with a "Show all N" toggle, and Overdue starts collapsed when it holds more than 10 (`OVERDUE_COLLAPSE_AT`), so the stats below stay reachable however many actions pile up. The query itself is not limited; the counts always show the full totals.
+Display limits (decision 020): each section shows its first 5 rows (`TODAY_PREVIEW_ROWS`) with a "Show all N" toggle, and Overdue starts collapsed when it holds more than 10 (`OVERDUE_COLLAPSE_AT`), so the stats below stay reachable however many actions pile up. The query itself is not limited; the counts always show the full totals. "Show less" scrolls the page by the height it removes, so the button stays where it was clicked instead of jumping out of view.
 
 ---
 

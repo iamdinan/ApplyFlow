@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import dayjs from "dayjs";
 import { Anchor, Badge, Button, Card, Group, Skeleton, Stack, Text, Title } from "@mantine/core";
@@ -73,6 +74,18 @@ function TodayGroups({ items }: { items: NextActionItem[] }) {
 
 type Section = (typeof SECTIONS)[number];
 
+/**
+ * Applies `update` and scrolls so `element` stays at the same spot on screen.
+ * "Show less" sits below the rows it removes; without this the page keeps its
+ * scroll position, the button jumps up out of view and the stats land under
+ * the cursor.
+ */
+function keepInPlace(element: HTMLElement, update: () => void) {
+  const before = element.getBoundingClientRect().top;
+  flushSync(update); // render now, so the new position can be measured
+  if (element.isConnected) window.scrollBy(0, element.getBoundingClientRect().top - before);
+}
+
 function TodaySection({
   sectionKey,
   title,
@@ -122,7 +135,11 @@ function TodaySection({
           size="compact-sm"
           variant="subtle"
           mt="xs"
-          onClick={() => setMode(mode === "all" ? "preview" : "all")}
+          onClick={(event) =>
+            mode === "all"
+              ? keepInPlace(event.currentTarget, () => setMode("preview"))
+              : setMode("all")
+          }
         >
           {mode === "all" ? "Show less" : `Show all ${items.length}`}
         </Button>
