@@ -143,7 +143,7 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [x] Unit tests for choosing the default view
 
 ### M9 — Tests & deploy
-- [ ] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)
+- [x] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)
 - [ ] Deploy to Vercel; production env vars
 - [ ] Production Google redirect URI; publish consent screen
 
@@ -158,5 +158,5 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [ ] Today view lists overdue, today and upcoming actions
 - [ ] Dashboard shows all stats
 - [ ] Works on mobile; light and dark mode
-- [ ] Unit tests and one E2E flow pass
+- [x] Unit tests and one E2E flow pass
 - [ ] Deployed on Vercel with production Google OAuth

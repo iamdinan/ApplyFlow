@@ -29,7 +29,7 @@ npx @better-auth/cli generate   # regenerate Better Auth Drizzle schema
 Run `lint`, `typecheck` and `test` before marking any task done.
 
 ## Env vars
-`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Never commit `.env`. Keep `.env.example` up to date.
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, plus `TEST_DATABASE_URL` for E2E tests only. Never commit `.env`. Keep `.env.example` up to date.
 
 ## Structure
 ```

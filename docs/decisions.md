@@ -125,3 +125,15 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** The dashboard puts the Today view above the stats and charts. Overdue has no lower date bound and the list had no limit, so a backlog of next actions (say 100) pushed the stats a long scroll down. Splitting the dashboard into two tabs (actions / stats) was considered.
 - **Decision:** Keep one page and cap each Today section: the first 5 rows, then a "Show all N" / "Show less" toggle. Overdue starts collapsed (header and count only) when it holds more than 10 items. The limits live in `lib/today.ts` (`TODAY_PREVIEW_ROWS`, `OVERDUE_COLLAPSE_AT`) and are unit tested. Tabs would only move the problem, since the actions tab would still be one unbounded list, and they would hide half of the landing page behind a click.
 - **Consequences:** No query or data model change; the server still sends every matching action and the badges show full counts. The page stays at most about 15 rows above the stats. If the stats grow (funnel, time to response), tabs can be revisited as URL-driven tabs (`/dashboard?tab=stats`) on top of this cap.
+
+## 021 — E2E tests seed their own session and run a production build
+*2026-12-14*
+- **Context:** Google sign-in can't be automated, and decision 011 gives E2E its own Neon branch without saying how tests sign in or how the branch is kept clean.
+- **Decision:** A Playwright setup project inserts a user and a session into the `TEST_DATABASE_URL` database and signs the session cookie with `BETTER_AUTH_SECRET`; no test-only code or plugin is added to the app. It applies pending migrations first, and a teardown deletes every `@e2e.applyflow.test` user, so the branch doesn't need resetting. Playwright builds the app and serves it on port 3100.
+- **Consequences:** A test run takes a build first, but it exercises what gets deployed and can't reuse a dev server that points at another database. The cookie name and signature format are Better Auth's: an upgrade that changes them fails in the setup step. The suite runs two workers, because many browsers at once made the signed-out redirects exceed their timeout.
+
+## 022 — E2E tests run on the `dev` branch
+*2026-12-14*
+- **Context:** Decision 011 gave Playwright its own `test` Neon branch. Since decision 021 each run adds and deletes its own user, so a separate branch adds setup without protecting much on a personal project.
+- **Decision:** No `test` branch. Locally, `TEST_DATABASE_URL` holds the same connection string as `DATABASE_URL` (`dev`). It stays a separate variable with no fallback, so the tests never write to a database that wasn't chosen for them. This replaces the `test` branch in decision 011.
+- **Consequences:** A test run writes to development data: it applies pending migrations and deletes only `@e2e.applyflow.test` users. An interrupted run can leave one behind until the next run's cleanup. `main` must never be used.

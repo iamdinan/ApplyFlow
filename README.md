@@ -43,6 +43,17 @@ Requires Node.js 22 or later (the Neon WebSocket driver uses Node's global `WebS
 | `npx drizzle-kit generate` | Create a migration from schema changes |
 | `npx drizzle-kit migrate` | Apply migrations |
 
+## End-to-end tests
+1. In `.env`, set `TEST_DATABASE_URL` to the same string as `DATABASE_URL` (your `dev` branch). The tests delete only the users they create. Never use `main`.
+2. Install the browser once:
+   ```bash
+   npx playwright install chromium
+   ```
+3. Run the tests. They build the app and serve it on port 3100; no Google sign-in is needed.
+   ```bash
+   npm run test:e2e
+   ```
+
 ## Docs
 - [`plan.md`](plan.md): features, routes, milestones and the current milestone.
 - [`docs/architecture.md`](docs/architecture.md): data model, auth, environments, status rules and stats definitions.
