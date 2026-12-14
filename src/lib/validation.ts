@@ -67,7 +67,6 @@ export const applicationSchema = z
     message: "Add a note for the next action",
   });
 
-
 export const changeStatusSchema = z.object({
   applicationId: idSchema,
   status: applicationStatusSchema,

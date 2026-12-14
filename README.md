@@ -1,8 +1,8 @@
 # ApplyFlow
 
-A personal tracker for job and internship applications: kanban board, next actions and stats.
+A personal tracker for job and internship applications: list and kanban views, next actions and stats.
 
-- **Board:** one column per status (Wishlist → Applied → Assessment → Interviewing → Offer, plus Rejected and Ghosted). Drag a card to change its status.
+- **Board:** applications grouped by status (Wishlist → Applied → Assessment → Interviewing → Offer, plus Rejected and Ghosted). The default List view stacks one collapsible section per status, with a status select on each card; the Board view is a kanban where you drag a card to change its status. The choice is remembered per device.
 - **Application detail:** status timeline, next action, interviews, contacts and notes.
 - **Dashboard:** today's, overdue and upcoming next actions, plus response rate, interview rate and other stats.
 - Google sign-in only. Each user sees only their own data.
@@ -42,6 +42,17 @@ Requires Node.js 22 or later (the Neon WebSocket driver uses Node's global `WebS
 | `npm run test:e2e` | End-to-end tests (Playwright) |
 | `npx drizzle-kit generate` | Create a migration from schema changes |
 | `npx drizzle-kit migrate` | Apply migrations |
+
+## End-to-end tests
+1. In `.env`, set `TEST_DATABASE_URL` to the same string as `DATABASE_URL` (your `dev` branch). The tests delete only the users they create. Never use `main`.
+2. Install the browser once:
+   ```bash
+   npx playwright install chromium
+   ```
+3. Run the tests. They build the app and serve it on port 3100; no Google sign-in is needed.
+   ```bash
+   npm run test:e2e
+   ```
 
 ## Docs
 - [`plan.md`](plan.md): features, routes, milestones and the current milestone.

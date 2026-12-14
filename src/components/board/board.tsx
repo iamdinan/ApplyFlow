@@ -22,7 +22,7 @@ import {
 } from "@dnd-kit/core";
 import { Badge, Box, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { groupByStatus, type BoardCard } from "@/lib/board";
+import { applicationCountLabel, groupByStatus, type BoardCard } from "@/lib/board";
 import {
   APPLICATION_STATUSES,
   STATUS_COLORS,
@@ -176,7 +176,7 @@ function BoardColumn({
     <section
       ref={setNodeRef}
       className={classes.column}
-      aria-label={`${STATUS_LABELS[status]}, ${count} ${count === 1 ? "application" : "applications"}`}
+      aria-label={`${STATUS_LABELS[status]}, ${applicationCountLabel(count)}`}
       data-over={isOver || undefined}
     >
       <Group justify="space-between" mb="sm" px={4}>

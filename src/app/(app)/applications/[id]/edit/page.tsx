@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
+import { Skeleton, Stack } from "@mantine/core";
 import { ApplicationForm, FormSkeleton } from "@/components/applications/application-form";
 import { DeleteApplicationButton } from "@/components/applications/delete-application-button";
 import { PageHeader } from "@/components/ui/page-header";
-import { Skeleton, Stack } from "@mantine/core";
 import { db } from "@/db";
 import { application } from "@/db/schema";
 import { requireUser } from "@/lib/session";

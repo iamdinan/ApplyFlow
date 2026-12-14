@@ -1,6 +1,6 @@
 # AGENTS.md
 
-ApplyFlow: a job application tracker. Personal app for tracking job/internship applications: kanban board, next actions, stats.
+ApplyFlow: a job application tracker. Personal app for tracking job/internship applications: list and kanban views, next actions, stats.
 
 **Before starting any work:** read `plan.md` and work on the **current milestone only**. For data model, auth and query logic, see `docs/architecture.md`. For the reasons behind past choices, see `docs/decisions.md`.
 
@@ -29,7 +29,7 @@ npx @better-auth/cli generate   # regenerate Better Auth Drizzle schema
 Run `lint`, `typecheck` and `test` before marking any task done.
 
 ## Env vars
-`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Never commit `.env`. Keep `.env.example` up to date.
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, plus `TEST_DATABASE_URL` for E2E tests only. Never commit `.env`. Keep `.env.example` up to date.
 
 ## Structure
 ```

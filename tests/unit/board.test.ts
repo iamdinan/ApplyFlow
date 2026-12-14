@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   LIST_OPEN_STATUSES,
+  applicationCountLabel,
   chooseBoardView,
   daysSince,
   daysSinceLabel,
@@ -111,5 +112,13 @@ describe("chooseBoardView", () => {
 describe("list sections", () => {
   it("open every status except Rejected and Ghosted, in board order", () => {
     expect(LIST_OPEN_STATUSES).toEqual(["WISHLIST", "APPLIED", "ASSESSMENT", "INTERVIEWING", "OFFER"]);
+  });
+});
+
+describe("applicationCountLabel", () => {
+  it("uses the singular only for one", () => {
+    expect(applicationCountLabel(0)).toBe("0 applications");
+    expect(applicationCountLabel(1)).toBe("1 application");
+    expect(applicationCountLabel(2)).toBe("2 applications");
   });
 });

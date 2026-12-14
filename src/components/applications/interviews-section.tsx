@@ -68,7 +68,7 @@ export function InterviewsSection({
           {interviews.map((item) => (
             <Card key={item.id} withBorder padding="sm">
               <Group justify="space-between" align="flex-start" wrap="nowrap">
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <Text fw={600} size="sm">
                     Round {item.round} · {INTERVIEW_TYPE_LABELS[item.type]}
                   </Text>
@@ -85,7 +85,7 @@ export function InterviewsSection({
                     </Text>
                   )}
                 </div>
-                <Group gap={4} wrap="nowrap">
+                <Group gap={4} wrap="nowrap" flex="none">
                   <Button size="compact-xs" variant="subtle" onClick={() => setEditing(item)}>
                     Edit
                   </Button>

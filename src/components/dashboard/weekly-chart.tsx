@@ -5,8 +5,8 @@ import { BarChart } from "@mantine/charts";
 import { Card, Skeleton, Text, Title } from "@mantine/core";
 import { useMounted } from "@mantine/hooks";
 import { weeklyApplied } from "@/lib/stats";
+import { BAR_COLOR, barChartStyle } from "./bar-chart-style";
 
-const BAR_COLOR = "var(--mantine-primary-color-filled)";
 const WEEKS = 12;
 
 /** Applications per week by applied date. Weeks are local, so it renders after mount. */
@@ -28,7 +28,7 @@ export function WeeklyChart({ appliedAt }: { appliedAt: Date[] }) {
         </Text>
       ) : (
         <BarChart
-          h={200}
+          {...barChartStyle}
           data={weeklyApplied(appliedAt, new Date(), WEEKS).map((w) => ({
             week: dayjs(w.weekStart).format("D MMM"),
             applications: w.count,
@@ -36,11 +36,6 @@ export function WeeklyChart({ appliedAt }: { appliedAt: Date[] }) {
           dataKey="week"
           series={[{ name: "applications", label: "Applications", color: BAR_COLOR }]}
           maxBarWidth={28}
-          barProps={{ radius: [4, 4, 0, 0] }}
-          gridAxis="y"
-          tickLine="none"
-          yAxisProps={{ allowDecimals: false, width: 28 }}
-          tooltipAnimationDuration={0}
         />
       )}
     </Card>

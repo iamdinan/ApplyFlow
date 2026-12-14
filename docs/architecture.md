@@ -19,8 +19,7 @@ One Neon project, one branch per environment. Each environment sets `DATABASE_UR
 | Branch | Parent | Used by | Notes |
 |---|---|---|---|
 | `main` | — | Production (Vercel) | Real data. Schema changes only via committed migrations on deploy. |
-| `dev` | `main` | Local `npm run dev` (`.env`) | Can be reset from `main` at any time. |
-| `test` | `main` | Playwright E2E | Seeded test user/session; reset before E2E runs. Wired up in M9. |
+| `dev` | `main` | Local `npm run dev` and Playwright E2E (`.env`) | Can be reset from `main` at any time. E2E reads `TEST_DATABASE_URL`, set to the same string; each run applies pending migrations, then adds and deletes its own user (decisions 021, 022). |
 
 ### Migration flow
 1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.
@@ -171,6 +170,8 @@ Applications where `next_action_at` is not null, status not in (`REJECTED`, `GHO
 
 The server doesn't know the user's time zone, so it fetches up to now + 9 days (`todayQueryUpperBound`) and the browser does the exact cut-off and grouping (`groupNextActions`). Both live in `lib/today.ts` and are unit tested.
 
+Display limits (decision 020): each section shows its first 5 rows (`TODAY_PREVIEW_ROWS`) with a "Show all N" toggle, and Overdue starts collapsed when it holds more than 10 (`OVERDUE_COLLAPSE_AT`), so the stats below stay reachable however many actions pile up. The query itself is not limited; the counts always show the full totals. "Show less" scrolls the page by the height it removes, so the button stays where it was clicked instead of jumping out of view.
+
 ---
 
 ## Non-functional
@@ -181,5 +182,8 @@ The server doesn't know the user's time zone, so it fetches up to now + 9 days (
 - Dates stored UTC, displayed in local time.
 
 ## Testing
-- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping, optimistic moves and the default view choice (`lib/board.ts`), Today view grouping (`lib/today.ts`).
-- **E2E (Playwright, `tests/e2e/`):** today, a smoke test and signed-out checks (protected pages redirect to `/sign-in`, the auth API responds). Planned for M9: create → move on board → timeline shows events → mark next action done, using a seeded test user/session instead of real Google sign-in.
+- **Unit (Vitest, `tests/unit/`):** Zod schemas, `changeStatus` rules, stats calculations, board grouping, optimistic moves and the default view choice (`lib/board.ts`), Today view grouping and section limits (`lib/today.ts`).
+- **E2E (Playwright, `tests/e2e/`):** `npm run test:e2e` builds the app and serves it on port 3100, so it can run beside `npm run dev`.
+  - Signed out: landing page (hero, links to sign-in), protected pages redirect to `/sign-in`, the sign-in page shows OAuth errors, the auth API responds.
+  - Signed in (`*.signed-in.spec.ts`): create an application → drag it on the board → the timeline shows both events → mark the next action done. `auth.setup.ts` stands in for Google: it seeds a user and session in the `TEST_DATABASE_URL` database and sets the signed session cookie; `auth.teardown.ts` deletes the user.
+  - Without `TEST_DATABASE_URL` the setup fails and the signed-in tests don't run; the signed-out tests still do.
