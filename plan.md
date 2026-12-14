@@ -16,15 +16,15 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 - Every change is logged (see `docs/architecture.md` → status rules).
 
 ### Board (`/board`)
-- One column per status, in the order above.
+Two views, switched with a List / Board control at the top (decisions 017, 018). The user's choice is saved per device.
+- **List** (the default on every screen size): one collapsible section per status, stacked vertically in the order above, each with a count. `REJECTED` and `GHOSTED` start collapsed. Status changes come from a select on each card (no drag).
+- **Board** (kanban): one column per status, in the same order. Dragging a card to another column changes its status.
+
+Both views:
 - Card: company, role, source badge, days since applied, next action date (red if overdue).
-- Drag to another column → changes status. Optimistic UI; roll back with an error toast on failure.
-- Cards sorted by `updated_at` desc within a column. No manual ordering.
+- Cards sorted by `updated_at` desc within a status. No manual ordering.
+- Status changes are optimistic and roll back with an error toast on failure.
 - Click card → detail page. "Add application" button → create form.
-- Two views, switched with a List / Board control at the top (decisions 017, 018):
-  - **List:** the primary view and the default on every screen size. One collapsible section per status, stacked vertically in the same order, each with a count. `REJECTED` and `GHOSTED` start collapsed. Same cards and sorting as the board. Status changes from a status select on each card (no drag).
-  - **Board:** the kanban above, for users who switch to it.
-  - The user's choice is saved per device and wins over the default.
 
 ### Create / edit application (`/applications/new`, `/applications/[id]/edit`)
 | Field | Required | Validation |
@@ -43,11 +43,11 @@ Job URL scraping/autofill · funnel (Sankey) charts · automatic "ghosted" detec
 - Delete from the edit page with a confirmation dialog (cascades).
 
 ### Detail page (`/applications/[id]`)
-- Header: company, role, status (changeable select), source, job link, applied date.
+- Header: company, role, status (changeable select), source, applied date, resume version, job link.
 - Next action: date + note, "Mark done" (clears both) and "Edit".
-- Timeline: status events newest first, e.g. "Applied → Interviewing · 5 Dec 2026".
-- Interviews: list + add/edit/delete (round, type, date/time, notes).
-- Contacts: list + add/edit/delete (name, role, email, LinkedIn).
+- Timeline: status events newest first, each with its date and time, e.g. "Applied → Interviewing".
+- Interviews: list + add/edit/delete (round 1–20, type, date/time, notes ≤ 5000 chars).
+- Contacts: list + add/edit/delete (name 1–200 chars, role ≤ 100, email, LinkedIn URL).
 - Notes.
 
 ### Dashboard (`/dashboard`, default after sign-in)
@@ -75,7 +75,7 @@ Responsive (the list view is the default; the board view scrolls horizontally wh
 | `/applications/[id]/edit` | Required | Edit / delete |
 | `/settings` | Required | Profile, sign out, delete account |
 
-App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with avatar menu; burger menu on mobile.
+App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with color scheme toggle and avatar menu; burger menu on mobile.
 
 ## Server Actions
 | Action | Effect |

@@ -14,12 +14,14 @@ Browser ──► Next.js (Vercel)
 ---
 
 ## Environments (Neon branches)
-One Neon project, one branch per environment. Each environment sets `DATABASE_URL` to its branch's **pooled** connection string. See decision 011.
+One Neon project with a branch for production and one for everything else. Each environment sets `DATABASE_URL` to its branch's **pooled** connection string. See decisions 011 and 022.
 
 | Branch | Parent | Used by | Notes |
 |---|---|---|---|
 | `main` | — | Production (Vercel) | Real data. Schema changes only via committed migrations on deploy. |
-| `dev` | `main` | Local `npm run dev` and Playwright E2E (`.env`) | Can be reset from `main` at any time. E2E reads `TEST_DATABASE_URL`, set to the same string; each run applies pending migrations, then adds and deletes its own user (decisions 021, 022). |
+| `dev` | `main` | Local development and E2E tests, including CI | Can be reset from `main` at any time. |
+
+E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI), set to the `dev` string. Each run applies pending migrations, then adds and deletes its own user (decisions 021, 022).
 
 ### Migration flow
 1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.
@@ -161,7 +163,7 @@ All scoped to the current user. "Ever reached X" = has a `status_event` with `to
 | Interview rate | Of total, ever reached `INTERVIEWING` |
 | Offers | Ever reached `OFFER` |
 | By source | Total and response rate grouped by `source` |
-| Over time | Count of `applied_at` per week |
+| Over time | Count of `applied_at` per week (Monday start, local time) for the last 12 weeks |
 
 Rates show "—" when total is 0. Logic lives in `lib/stats.ts` and is unit tested.
 
@@ -187,3 +189,4 @@ Display limits (decision 020): each section shows its first 5 rows (`TODAY_PREVI
   - Signed out: landing page (hero, links to sign-in), protected pages redirect to `/sign-in`, the sign-in page shows OAuth errors, the auth API responds.
   - Signed in (`*.signed-in.spec.ts`): create an application → drag it on the board → the timeline shows both events → mark the next action done. `auth.setup.ts` stands in for Google: it seeds a user and session in the `TEST_DATABASE_URL` database and sets the signed session cookie; `auth.teardown.ts` deletes the user.
   - Without `TEST_DATABASE_URL` the setup fails and the signed-in tests don't run; the signed-out tests still do.
+- **CI (GitHub Actions, `.github/workflows/ci.yml`):** type check, lint, build, unit tests and E2E as separate jobs, on pull requests to `main` and pushes to `main` (decision 023).

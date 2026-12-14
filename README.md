@@ -1,14 +1,17 @@
 # ApplyFlow
 
-A personal tracker for job and internship applications: list and kanban views, next actions and stats.
+A personal tracker for job and internship applications: where each one stands, what to do next, and which sources get responses.
 
-- **Board:** applications grouped by status (Wishlist → Applied → Assessment → Interviewing → Offer, plus Rejected and Ghosted). The default List view stacks one collapsible section per status, with a status select on each card; the Board view is a kanban where you drag a card to change its status. The choice is remembered per device.
+## Features
+- **Board:** applications grouped by status: Wishlist → Applied → Assessment → Interviewing → Offer, plus Rejected and Ghosted. It has two views, and your choice is remembered per device:
+  - **List** (default): one collapsible section per status, with a status select on each card.
+  - **Board:** a kanban where you drag a card to change its status.
 - **Application detail:** status timeline, next action, interviews, contacts and notes.
-- **Dashboard:** today's, overdue and upcoming next actions, plus response rate, interview rate and other stats.
-- Google sign-in only. Each user sees only their own data.
+- **Dashboard:** overdue, today's and upcoming next actions, plus response rate, interview rate and other stats.
+- **Private:** Google sign-in only, and each user sees only their own data.
 
 ## Stack
-Next.js (App Router) + TypeScript · Neon Postgres + Drizzle ORM · Better Auth (Google) · Mantine · Zod · dnd-kit · Vitest + Playwright.
+Next.js (App Router) + TypeScript · Neon Postgres + Drizzle ORM · Better Auth (Google) · Mantine · Zod · dnd-kit · Vitest + Playwright
 
 ## Getting started
 Requires Node.js 22 or later (the Neon WebSocket driver uses Node's global `WebSocket`).
@@ -21,7 +24,8 @@ Requires Node.js 22 or later (the Neon WebSocket driver uses Node's global `WebS
    - `DATABASE_URL`: the **pooled** connection string of your Neon `dev` branch. Never point local development at `main` (production).
    - `BETTER_AUTH_SECRET`: generate one with `npx @better-auth/cli secret`.
    - `BETTER_AUTH_URL`: `http://localhost:3000` locally.
-   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: from a Google Cloud OAuth client with the redirect URI `http://localhost:3000/api/auth/callback/google`. See `docs/architecture.md` → Google Cloud setup.
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: from a Google Cloud OAuth client with the redirect URI `http://localhost:3000/api/auth/callback/google`. See [Google Cloud setup](docs/architecture.md#google-cloud-setup).
+   - `TEST_DATABASE_URL`: only needed for [end-to-end tests](#end-to-end-tests).
 3. Apply the database migrations:
    ```bash
    npx drizzle-kit migrate
@@ -44,15 +48,26 @@ Requires Node.js 22 or later (the Neon WebSocket driver uses Node's global `WebS
 | `npx drizzle-kit migrate` | Apply migrations |
 
 ## End-to-end tests
-1. In `.env`, set `TEST_DATABASE_URL` to the same string as `DATABASE_URL` (your `dev` branch). The tests delete only the users they create. Never use `main`.
+The tests build the app, serve it on port 3100 and sign in their own test user, so Google isn't involved.
+
+1. In `.env`, set `TEST_DATABASE_URL` to the same string as `DATABASE_URL` (your `dev` branch). The tests delete only their own test users. Never use `main`.
 2. Install the browser once:
    ```bash
    npx playwright install chromium
    ```
-3. Run the tests. They build the app and serve it on port 3100; no Google sign-in is needed.
+3. Run the tests:
    ```bash
    npm run test:e2e
    ```
+
+## CI
+[GitHub Actions](.github/workflows/ci.yml) runs type check, lint, build, unit tests and end-to-end tests as separate jobs, on pull requests to `main` and on pushes to `main`.
+
+The end-to-end job needs one repository secret, `TEST_DATABASE_URL`, with the same value as in `.env`:
+
+```bash
+gh secret set TEST_DATABASE_URL
+```
 
 ## Docs
 - [`plan.md`](plan.md): features, routes, milestones and the current milestone.
