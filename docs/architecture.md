@@ -19,7 +19,7 @@ One Neon project, one branch per environment. Each environment sets `DATABASE_UR
 | Branch | Parent | Used by | Notes |
 |---|---|---|---|
 | `main` | — | Production (Vercel) | Real data. Schema changes only via committed migrations on deploy. |
-| `dev` | `main` | Local `npm run dev` and Playwright E2E (`.env`) | Can be reset from `main` at any time. E2E reads `TEST_DATABASE_URL`, set to the same string; each run applies pending migrations, then adds and deletes its own user (decisions 021, 022). |
+| `dev` | `main` | Local `npm run dev` and Playwright E2E (`.env`), E2E in CI (repository secret) | Can be reset from `main` at any time. E2E reads `TEST_DATABASE_URL`, set to the same string; each run applies pending migrations, then adds and deletes its own user (decisions 021, 022). |
 
 ### Migration flow
 1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.
@@ -187,3 +187,4 @@ Display limits (decision 020): each section shows its first 5 rows (`TODAY_PREVI
   - Signed out: landing page (hero, links to sign-in), protected pages redirect to `/sign-in`, the sign-in page shows OAuth errors, the auth API responds.
   - Signed in (`*.signed-in.spec.ts`): create an application → drag it on the board → the timeline shows both events → mark the next action done. `auth.setup.ts` stands in for Google: it seeds a user and session in the `TEST_DATABASE_URL` database and sets the signed session cookie; `auth.teardown.ts` deletes the user.
   - Without `TEST_DATABASE_URL` the setup fails and the signed-in tests don't run; the signed-out tests still do.
+- **CI (GitHub Actions, `.github/workflows/ci.yml`):** type check, lint, build, unit tests and E2E as separate jobs, on pull requests to `main` and pushes to `main` (decision 023).

@@ -137,3 +137,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** Decision 011 gave Playwright its own `test` Neon branch. Since decision 021 each run adds and deletes its own user, so a separate branch adds setup without protecting much on a personal project.
 - **Decision:** No `test` branch. Locally, `TEST_DATABASE_URL` holds the same connection string as `DATABASE_URL` (`dev`). It stays a separate variable with no fallback, so the tests never write to a database that wasn't chosen for them. This replaces the `test` branch in decision 011.
 - **Consequences:** A test run writes to development data: it applies pending migrations and deletes only `@e2e.applyflow.test` users. An interrupted run can leave one behind until the next run's cleanup. `main` must never be used.
+
+## 023 — CI runs each check as its own GitHub Actions job
+*2026-12-14*
+- **Context:** The checks only ran locally, so a pull request showed nothing about whether it was safe to merge.
+- **Decision:** One workflow with five parallel jobs: type check, lint, build, unit tests and E2E. It runs on pull requests to `main` and pushes to `main`. The build job uses placeholder values, since it never connects to anything. E2E reads the `TEST_DATABASE_URL` repository secret (the `dev` branch, decision 022) and makes a new `BETTER_AUTH_SECRET` each run.
+- **Consequences:** A failure names the check that broke, at the cost of installing dependencies five times. E2E jobs run one at a time, because each run's cleanup deletes every test user; a local run at the same time as a CI run can still collide. A pull request with a new migration applies it to `dev`. Playwright's timeouts are longer (60s a test, 15s an assertion), since the database can be slow to answer.

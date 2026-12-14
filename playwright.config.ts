@@ -23,6 +23,10 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   // With many browsers at once, the signed-out redirects take over 10s and time out.
   workers: 2,
+  // Saves and page loads wait on a remote database that can be slow to answer,
+  // more so from a CI runner.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL,

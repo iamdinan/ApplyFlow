@@ -54,6 +54,14 @@ Requires Node.js 22 or later (the Neon WebSocket driver uses Node's global `WebS
    npm run test:e2e
    ```
 
+## CI
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs type check, lint, build, unit tests and E2E as separate jobs, on pull requests to `main` and on pushes to `main`.
+
+E2E needs one repository secret, the same string as `TEST_DATABASE_URL` in `.env`:
+```bash
+gh secret set TEST_DATABASE_URL
+```
+
 ## Docs
 - [`plan.md`](plan.md): features, routes, milestones and the current milestone.
 - [`docs/architecture.md`](docs/architecture.md): data model, auth, environments, status rules and stats definitions.
