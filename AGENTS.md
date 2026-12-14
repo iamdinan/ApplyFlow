@@ -19,7 +19,7 @@ Do not add new dependencies without asking. Do not swap any of the above for alt
 npm run dev            # start dev server
 npm run build          # production build
 npm run lint           # ESLint
-npm run typecheck      # tsc --noEmit
+npm run typecheck      # next typegen + tsc --noEmit
 npm run test           # Vitest
 npm run test:e2e       # Playwright
 npx drizzle-kit generate   # create migration from schema changes
@@ -46,6 +46,8 @@ src/
   components/            by feature: auth/, board/, applications/, dashboard/, settings/;
                          layout/ = app shell, theme, providers, logo; ui/ = generic pieces shared across features
 tests/unit/  tests/e2e/
+drizzle/                 committed SQL migrations
+.github/workflows/       CI: type check, lint, build, unit and E2E jobs
 ```
 
 ## Hard rules
