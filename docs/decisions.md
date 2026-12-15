@@ -143,3 +143,15 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** The checks only ran locally, so a pull request showed nothing about whether it was safe to merge.
 - **Decision:** One workflow with five parallel jobs: type check, lint, build, unit tests and E2E. It runs on pull requests to `main` and pushes to `main`. The build job uses placeholder values, since it never connects to anything. E2E reads the `TEST_DATABASE_URL` repository secret (the `dev` branch, decision 022) and makes a new `BETTER_AUTH_SECRET` each run.
 - **Consequences:** A failure names the check that broke, at the cost of installing dependencies five times. E2E jobs run one at a time, because each run's cleanup deletes every test user; a local run at the same time as a CI run can still collide. A pull request with a new migration applies it to `dev`. Playwright's timeouts are longer (60s a test, 15s an assertion), since the database can be slow to answer.
+
+## 024 — The Google consent screen stays in Testing
+*2026-12-15*
+- **Context:** The app is deployed with only its `vercel.app` address, and Google Cloud would not allow publishing the consent screen. Publishing was part of M9.
+- **Decision:** Don't publish. Sign-in asks Google only for name, email address and profile, and Google's documentation says the test-user list, the 7-day expiry and the 100-user cap of Testing don't apply to such requests ([Manage App Audience](https://support.google.com/cloud/answer/15549945)).
+- **Consequences:** Anyone with a Google account can sign in, so the test-user list is not access control; limiting who gets in would need a check in the app. Strangers' data can end up in the database, with no privacy policy page and no real deletion (revisit decision 010). Requesting any further Google scope would bring the Testing limits back.
+
+## 025 — A privacy policy page, with erasure on request
+*2026-12-15*
+- **Context:** Anyone with a Google account can sign in (024), but there was no privacy policy, and closing an account only hides its data (010).
+- **Decision:** A static public page at `/privacy`, linked from the landing and sign-in pages. It states that closing an account does not erase data, and offers permanent erasure on request.
+- **Consequences:** Erasure is manual: confirm the request comes from the account's email address, then delete the `user` row, which cascades to everything else. The page has to change whenever what is stored, or who processes it, changes. It needs a real contact address before it is deployed.

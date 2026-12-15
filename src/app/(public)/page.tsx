@@ -1,10 +1,8 @@
-import { Suspense, type ReactNode } from "react";
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button, Container, Group, Stack, Text, Title } from "@mantine/core";
-import { ColorSchemeToggle } from "@/components/layout/color-scheme-toggle";
 import { LinkButton } from "@/components/ui/link-button";
-import { Logo, LogoMark } from "@/components/layout/logo";
-import { getSession } from "@/lib/session";
+import { LogoMark } from "@/components/layout/logo";
+import { SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
 import classes from "./landing.module.css";
 
 // Structure follows common SaaS landing pages: hero with one primary call to
@@ -14,23 +12,10 @@ import classes from "./landing.module.css";
 export default function LandingPage() {
   return (
     <div className={classes.page}>
-      <header className={classes.header}>
-        <Container size="lg" className={classes.headerInner}>
-          <Link href="/" className={classes.plainLink} aria-label="ApplyFlow home">
-            <Logo size={28} textSize="md" />
-          </Link>
-          <nav className={classes.nav} aria-label="Page sections">
-            <a href="#features">Features</a>
-            <a href="#how-it-works">How it works</a>
-          </nav>
-          <Group gap="sm" wrap="nowrap">
-            <ColorSchemeToggle />
-            <Suspense fallback={<SignInLink />}>
-              <HeaderAction />
-            </Suspense>
-          </Group>
-        </Container>
-      </header>
+      <SiteHeader>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+      </SiteHeader>
 
       <main>
         <section className={classes.hero}>
@@ -134,40 +119,16 @@ export default function LandingPage() {
               <ul className={classes.privacyList}>
                 <PrivacyPoint>Only you can see your applications, notes and contacts.</PrivacyPoint>
                 <PrivacyPoint>Google sign-in only, so there&apos;s no password to leak.</PrivacyPoint>
-                <PrivacyPoint>Delete your account from Settings whenever you like.</PrivacyPoint>
+                <PrivacyPoint>Close your account from Settings at any time. Your data is hidden, not erased.</PrivacyPoint>
               </ul>
             </div>
           </Container>
         </section>
       </main>
 
-      <footer className={classes.footer}>
-        <Container size="lg" className={classes.footerInner}>
-          <Logo size={22} textSize="sm" />
-          <Text size="xs" c="dimmed">
-            Enchanted by Dinan🪄
-          </Text>
-        </Container>
-      </footer>
+      <SiteFooter />
     </div>
   );
-}
-
-function SignInLink() {
-  return (
-    <LinkButton href="/sign-in" variant="default">
-      Sign in
-    </LinkButton>
-  );
-}
-
-/** Sign in for visitors; a way back into the app for signed-in users. */
-async function HeaderAction() {
-  const session = await getSession();
-  if (session && !session.user.deactivatedAt) {
-    return <LinkButton href="/dashboard">Open dashboard</LinkButton>;
-  }
-  return <SignInLink />;
 }
 
 function SectionHeading({

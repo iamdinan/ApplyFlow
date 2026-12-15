@@ -68,6 +68,7 @@ Responsive (the list view is the default; the board view scrolls horizontally wh
 |---|---|---|
 | `/` | Public | Landing page (decision 015) |
 | `/sign-in` | Public | Sign-in |
+| `/privacy` | Public | Privacy policy (decision 025) |
 | `/dashboard` | Required | Today view + stats |
 | `/board` | Required | Vertical list view (default) or kanban |
 | `/applications/new` | Required | Create |
@@ -144,8 +145,8 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 
 ### M9 — Tests & deploy
 - [x] Playwright E2E: create → move on board → timeline shows events → mark next action done (test session, no real Google)
-- [ ] Deploy to Vercel; production env vars
-- [ ] Production Google redirect URI; publish consent screen
+- [x] Deploy to Vercel; production env vars
+- [x] Production Google redirect URI; consent screen stays in Testing (decision 024)
 
 ---
 
@@ -159,4 +160,4 @@ App shell: Mantine `AppShell`, sidebar (Dashboard, Board, Settings), header with
 - [ ] Dashboard shows all stats
 - [ ] Works on mobile; light and dark mode
 - [x] Unit tests and one E2E flow pass
-- [ ] Deployed on Vercel with production Google OAuth
+- [x] Deployed on Vercel with production Google OAuth

@@ -26,8 +26,17 @@ E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI
 ### Migration flow
 1. Change `db/schema/*` → `npx drizzle-kit generate` → commit the SQL in `drizzle/` with the schema change.
 2. `npx drizzle-kit migrate` against `dev`; verify locally.
-3. On deploy, apply the same committed migrations to `main`.
+3. Before merging into `main`, apply the same committed migrations to the `main` branch (see Deployment).
 4. Never run `drizzle-kit push` against `main`.
+
+## Deployment (Vercel)
+- Production is https://apply-flow-murex.vercel.app, deployed from `main`.
+- Set `DATABASE_URL` (the `main` branch, pooled), `BETTER_AUTH_SECRET` (not the local one), `BETTER_AUTH_URL` (the address above, no trailing slash), `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Production only. `TEST_DATABASE_URL` is not used.
+- Migrations are not applied by the deploy. Before merging a schema change into `main`, run them against the `main` branch (PowerShell):
+  ```powershell
+  $env:DATABASE_URL = Read-Host "Paste the main branch pooled string"; npx drizzle-kit migrate; Remove-Item Env:DATABASE_URL
+  ```
+- The function region should be Singapore (`sin1`), next to the database.
 
 ---
 
@@ -41,6 +50,7 @@ E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI
 - `deleteAccount` sets `deactivated_at = now()` and deletes the user's `session` rows. Nothing else is written or removed.
 - All of the user's data (`application`, `status_event`, `interview`, `contact`) stays in place. It is hidden because every query is scoped to the session user and a deactivated user cannot hold a session; no per-row flag is needed.
 - Sign-in is rejected for a deactivated user (a Better Auth `databaseHooks.session.create.before` hook returns false). There is no reactivation flow in this version.
+- Permanent erasure is offered on request (`/privacy`, decision 025) and done by hand: delete the person's `user` row, and the database cascades remove the rest.
 
 ### Google Cloud setup
 1. Google Cloud Console → new project → OAuth consent screen (scopes: email, profile).
@@ -49,7 +59,7 @@ E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI
    - `http://localhost:3000/api/auth/callback/google`
    - `https://<production-domain>/api/auth/callback/google`
 4. Put the client ID and secret into env vars.
-5. In **Testing** mode only listed test users can sign in. Publish before sharing.
+5. The consent screen stays in **Testing** (decision 024). Because the app requests only name, email and profile, the test-user list doesn't limit who can sign in.
 
 ---
 
