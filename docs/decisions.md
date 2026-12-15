@@ -149,3 +149,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** The app is deployed with only its `vercel.app` address, and Google Cloud would not allow publishing the consent screen. Publishing was part of M9.
 - **Decision:** Don't publish. Sign-in asks Google only for name, email address and profile, and Google's documentation says the test-user list, the 7-day expiry and the 100-user cap of Testing don't apply to such requests ([Manage App Audience](https://support.google.com/cloud/answer/15549945)).
 - **Consequences:** Anyone with a Google account can sign in, so the test-user list is not access control; limiting who gets in would need a check in the app. Strangers' data can end up in the database, with no privacy policy page and no real deletion (revisit decision 010). Requesting any further Google scope would bring the Testing limits back.
+
+## 025 — A privacy policy page, with erasure on request
+*2026-12-15*
+- **Context:** Anyone with a Google account can sign in (024), but there was no privacy policy, and closing an account only hides its data (010).
+- **Decision:** A static public page at `/privacy`, linked from the landing and sign-in pages. It states that closing an account does not erase data, and offers permanent erasure on request.
+- **Consequences:** Erasure is manual: confirm the request comes from the account's email address, then delete the `user` row, which cascades to everything else. The page has to change whenever what is stored, or who processes it, changes. It needs a real contact address before it is deployed.

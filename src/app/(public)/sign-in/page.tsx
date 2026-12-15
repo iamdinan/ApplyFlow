@@ -51,7 +51,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
 
             <Text size="xs" c="dimmed">
               Your applications are private to your account. We only use your Google name,
-              email and photo to sign you in.
+              email and photo to sign you in. <Link href="/privacy">Privacy policy</Link>
             </Text>
           </Stack>
         </div>

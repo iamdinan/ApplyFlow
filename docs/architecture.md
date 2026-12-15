@@ -50,6 +50,7 @@ E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI
 - `deleteAccount` sets `deactivated_at = now()` and deletes the user's `session` rows. Nothing else is written or removed.
 - All of the user's data (`application`, `status_event`, `interview`, `contact`) stays in place. It is hidden because every query is scoped to the session user and a deactivated user cannot hold a session; no per-row flag is needed.
 - Sign-in is rejected for a deactivated user (a Better Auth `databaseHooks.session.create.before` hook returns false). There is no reactivation flow in this version.
+- Permanent erasure is offered on request (`/privacy`, decision 025) and done by hand: delete the person's `user` row, and the database cascades remove the rest.
 
 ### Google Cloud setup
 1. Google Cloud Console → new project → OAuth consent screen (scopes: email, profile).

@@ -1,0 +1,29 @@
+/* Layered over landing.module.css, which supplies the colour variables and hero. */
+.page {
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  padding-bottom: 64px;
+}
+
+.hero {
+  padding-top: 56px;
+  padding-bottom: 40px;
+}
+
+.card {
+  padding: var(--mantine-spacing-xl);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-lg);
+  background-color: var(--card-bg);
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+.contact {
+  padding: var(--mantine-spacing-xl);
+  border-radius: var(--mantine-radius-lg);
+  background-color: light-dark(var(--mantine-color-brand-7), var(--mantine-color-brand-9));
+}

@@ -68,6 +68,7 @@ Responsive (the list view is the default; the board view scrolls horizontally wh
 |---|---|---|
 | `/` | Public | Landing page (decision 015) |
 | `/sign-in` | Public | Sign-in |
+| `/privacy` | Public | Privacy policy (decision 025) |
 | `/dashboard` | Required | Today view + stats |
 | `/board` | Required | Vertical list view (default) or kanban |
 | `/applications/new` | Required | Create |
