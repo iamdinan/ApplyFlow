@@ -134,7 +134,7 @@ export default function LandingPage() {
               <ul className={classes.privacyList}>
                 <PrivacyPoint>Only you can see your applications, notes and contacts.</PrivacyPoint>
                 <PrivacyPoint>Google sign-in only, so there&apos;s no password to leak.</PrivacyPoint>
-                <PrivacyPoint>Delete your account from Settings whenever you like.</PrivacyPoint>
+                <PrivacyPoint>Close your account from Settings at any time. Your data is hidden, not erased.</PrivacyPoint>
               </ul>
             </div>
           </Container>
