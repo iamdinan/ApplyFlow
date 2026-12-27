@@ -6,8 +6,9 @@ import landing from "../landing.module.css";
 import classes from "./privacy.module.css";
 
 export const metadata: Metadata = {
-  title: "Privacy policy · ApplyFlow",
+  title: "Privacy policy",
   description: "What ApplyFlow stores about you, why, and how to have it erased.",
+  alternates: { canonical: "/privacy" },
 };
 
 // TODO: replace with a real contact address before deploying.
@@ -15,7 +16,7 @@ const CONTACT = "dinan.mirror@gmail.com";
 
 // Every statement here describes what the code does. Change this page (and the
 // date) whenever what the app stores, or who it shares it with, changes.
-const LAST_UPDATED = "15 December 2026";
+const LAST_UPDATED = "27 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -60,6 +61,11 @@ export default function PrivacyPage() {
                 <b>About your sign-in sessions:</b> IP address and browser type, along with when the
                 session started and when it expires.
               </ListItem>
+              <ListItem>
+                <b>Anonymous visit statistics:</b> pages visited, the site you came from, approximate
+                location, browser, operating system and device type. They are not linked to your
+                account, and the IDs of your applications are removed first.
+              </ListItem>
             </List>
             <Text>
               Contacts you save are details about other people. Only add what you need for your job
@@ -70,8 +76,8 @@ export default function PrivacyPage() {
           <Section title="How it is used">
             <Text>
               Your data is used to sign you in and to show you your own applications, reminders and
-              statistics. It is not sold or used for advertising, and ApplyFlow has no analytics or
-              tracking tools.
+              statistics. Visit statistics show how much ApplyFlow is used. Nothing is sold or used
+              for advertising.
             </Text>
           </Section>
 
@@ -85,7 +91,8 @@ export default function PrivacyPage() {
                 <b>Google</b> handles sign-in and serves your profile photo.
               </ListItem>
               <ListItem>
-                <b>Vercel</b> hosts the app and keeps standard request logs.
+                <b>Vercel</b> hosts the app, keeps standard request logs and provides the visit
+                statistics (Vercel Web Analytics).
               </ListItem>
               <ListItem>
                 <b>Neon</b> hosts the database.
@@ -96,7 +103,8 @@ export default function PrivacyPage() {
           <Section title="Cookies and browser storage">
             <Text>
               ApplyFlow uses cookies only to sign you in and keep you signed in. Your browser also
-              remembers your light or dark theme and your list or board view.
+              remembers your light or dark theme and your list or board view. Visit statistics do
+              not use cookies.
             </Text>
           </Section>
 

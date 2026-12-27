@@ -155,3 +155,9 @@ Format: **Context** (why it came up) · **Decision** · **Consequences**
 - **Context:** Anyone with a Google account can sign in (024), but there was no privacy policy, and closing an account only hides its data (010).
 - **Decision:** A static public page at `/privacy`, linked from the landing and sign-in pages. It states that closing an account does not erase data, and offers permanent erasure on request.
 - **Consequences:** Erasure is manual: confirm the request comes from the account's email address, then delete the `user` row, which cascades to everything else. The page has to change whenever what is stored, or who processes it, changes. It needs a real contact address before it is deployed.
+
+## 026 — Search metadata for public pages, and Vercel Web Analytics
+*2026-12-27*
+- **Context:** The site had one title for every page and no sitemap, robots file, canonical links or link preview image, and there was no way to see whether anyone visits.
+- **Decision:** `/`, `/sign-in` and `/privacy` get their own titles, canonical links and a sitemap entry; the landing page also gets structured data. `(app)` pages are `noindex` through their layout and are deliberately not blocked in `robots.txt`, because a blocked crawler never sees the tag. The production address is a constant in `lib/site.ts`, not an env var, so that preview and test builds still point at production. Visits are counted with `@vercel/analytics` (new dependency), which uses no cookies. Query strings and application IDs are removed before an address is sent (`lib/analytics.ts`).
+- **Consequences:** `robots.ts`, `sitemap.ts` and `opengraph-image.tsx` are metadata routes prerendered at build time, so hard rule 5 still holds. A new public page needs its own metadata and a sitemap entry. `opengraph-image.tsx` is another copy of the logo mark (decision 019). The privacy page now describes the statistics.

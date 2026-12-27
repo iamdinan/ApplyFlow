@@ -21,6 +21,7 @@
     "@mantine/hooks": "^9.9.0",
     "@mantine/notifications": "^9.9.0",
     "@neondatabase/serverless": "^1.2.2",
+    "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.7.29",
     "dayjs": "^1.11.23",
     "drizzle-orm": "^0.45.4",

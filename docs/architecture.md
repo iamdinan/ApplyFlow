@@ -32,10 +32,13 @@ E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI
 ## Deployment (Vercel)
 - Production is https://apply-flow-murex.vercel.app, deployed from `main`.
 - Set `DATABASE_URL` (the `main` branch, pooled), `BETTER_AUTH_SECRET` (not the local one), `BETTER_AUTH_URL` (the address above, no trailing slash), `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Production only. `TEST_DATABASE_URL` is not used.
+- Pull requests get a Preview build, which fails without its own variables: set `DATABASE_URL` (the `dev` branch, never `main`) and a separate `BETTER_AUTH_SECRET` for Preview. Google sign-in doesn't work on previews, because their addresses aren't registered as redirect URIs.
 - Migrations are not applied by the deploy. Before merging a schema change into `main`, run them against the `main` branch (PowerShell):
   ```powershell
   $env:DATABASE_URL = Read-Host "Paste the main branch pooled string"; npx drizzle-kit migrate; Remove-Item Env:DATABASE_URL
   ```
+- `SITE_URL` in `lib/site.ts` holds the same address for canonical links, the sitemap and social previews. If the domain changes, change both.
+- Web Analytics has to be enabled once in the Vercel dashboard (project → Analytics), followed by a new deploy (decision 026).
 - The function region should be Singapore (`sin1`), next to the database.
 
 ---

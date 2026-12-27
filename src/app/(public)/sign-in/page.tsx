@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Alert, Box, Divider, Stack, Text, Title } from "@mantine/core";
@@ -6,6 +7,12 @@ import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Logo } from "@/components/layout/logo";
 import { getSession } from "@/lib/session";
 import classes from "./sign-in.module.css";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to ApplyFlow with Google to track your job and internship applications.",
+  alternates: { canonical: "/sign-in" },
+};
 
 const FEATURES = [
   "A board that shows where every application stands",
