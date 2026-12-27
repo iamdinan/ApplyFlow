@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   // Next.js fills in the title, description and image of each page.
   openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", url: "./" },
   twitter: { card: "summary_large_image" },
+  // Proves ownership of the site to Google Search Console. Must stay in place.
+  verification: { google: "wbgPC9d94LGoQ8UvXyY0BGv1LpvDhx5ZFJ0WtIK9j4M" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
