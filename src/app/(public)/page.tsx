@@ -1,9 +1,27 @@
 import type { ReactNode } from "react";
+import type { Metadata } from "next";
 import { Button, Container, Group, Stack, Text, Title } from "@mantine/core";
 import { LinkButton } from "@/components/ui/link-button";
 import { LogoMark } from "@/components/layout/logo";
 import { SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import classes from "./landing.module.css";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// Structured data for search engines (https://schema.org/WebApplication).
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: SITE_NAME,
+  url: SITE_URL,
+  description: SITE_DESCRIPTION,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
 
 // Structure follows common SaaS landing pages: hero with one primary call to
 // action and a product window, a bento grid of features that each show a piece
@@ -12,6 +30,10 @@ import classes from "./landing.module.css";
 export default function LandingPage() {
   return (
     <div className={classes.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+      />
       <SiteHeader>
         <a href="#features">Features</a>
         <a href="#how-it-works">How it works</a>
@@ -23,7 +45,7 @@ export default function LandingPage() {
             <Stack align="center" gap="lg" ta="center">
               <span className={classes.pill}>
                 <span className={classes.pillDot} />
-                For job and internship applications
+                Job and internship application tracker
               </span>
               <Title order={1} className={classes.headline}>
                 Your whole job search,{" "}

@@ -36,6 +36,8 @@ E2E tests read `TEST_DATABASE_URL` (in `.env` locally, a repository secret in CI
   ```powershell
   $env:DATABASE_URL = Read-Host "Paste the main branch pooled string"; npx drizzle-kit migrate; Remove-Item Env:DATABASE_URL
   ```
+- `SITE_URL` in `lib/site.ts` holds the same address for canonical links, the sitemap and social previews. If the domain changes, change both.
+- Web Analytics has to be enabled once in the Vercel dashboard (project → Analytics), followed by a new deploy (decision 026).
 - The function region should be Singapore (`sin1`), next to the database.
 
 ---
